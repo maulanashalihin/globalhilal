@@ -1,0 +1,92 @@
+# Monthly hilal update — research to SQLite (no CRUD)
+#
+# No editing needed. Paste this to your AI agent once a month, after
+# the 29th-evening rukyat for the next month has been announced
+# (LF PBNU ikhbar, CHC, Saudi panel, etc.). The agent researches the
+# world's sighting reports and edits the SQLite DB directly — you
+# never touch the admin console. Covers local data/app.sqlite AND
+# the server DB (deploy.env must exist in the project root).
+#
+# If the rukyat results are NOT out yet, the agent must say so and
+# stop before writing anything (never forecast — see rule 1).
+
+Research the latest rukyatul hilal and update GlobalHilal's month
+data, end to end: from web research to edited SQLite on local and
+server. Do NOT use the admin CRUD — edit the database directly.
+
+Context you need (do not re-derive, just apply):
+
+- Stack: Bun + Hono + bun:sqlite. Schema in migrations/; data lives
+  in data/app.sqlite, which is gitignored (*.sqlite) — it exists only
+  on local disk and on the server, so you must edit both copies.
+- Tables: hijri_months (month_key 'YYYY-MM', hijri_year, hijri_month,
+  month_name_en/ar, start_gregorian, end_gregorian NULL when open,
+  length_days 29/30/NULL, status, decision_summary_en/ar,
+  published_at), sighting_reports (month_id FK, country, city NULL,
+  sighted_on 'YYYY-MM-DD', result seen/not_seen/cloudy, method
+  naked_eye/telescope/both/unknown, witness_org, verified 0/1,
+  note_en/ar), month_references (month_id FK, title_en/ar, publisher,
+  url https:// only, published_at NULL ok, quote_en/ar, kind
+  official/news/org/other).
+- Methodology (locked): one valid testimony anywhere starts the month
+  for all; only the next observation evening is ever "predicted"
+  (start + 28 days = eve of day 29); late testimony revises intraday;
+  everything stays on public record.
+- Sighting rows attach to the NEW month with sighted_on set to the
+  observation evening (the 29th of the previous month). Istikmal
+  months therefore carry only not_seen rows — precedent: 1448-04 was
+  confirmed with three verified not_seen rows and no seen row. The
+  admin UI's publish rule (needs a verified seen) does not apply to
+  direct SQL edits; follow the 1448-04/1448-06 precedent instead.
+- Chain rule: month N's end_gregorian + 1 day MUST equal month N+1's
+  start_gregorian. The new month stays open (end NULL, length NULL)
+  until ITS successor is determined.
+- Disputes (e.g. Muhammadiyah KHGT global-calendar date, UK New
+  Crescent Society British-Isles date) are recorded as not_seen rows
+  and/or named in decision_summary_en — never silently dropped.
+
+Steps:
+
+1. Inspect local data/app.sqlite: list hijri_months newest-first.
+   The month with end_gregorian NULL is the open one. Its
+   start_gregorian + 28 days is the observation evening. If today is
+   BEFORE that evening, or no rukyat announcements exist yet for it,
+   STOP and report "results not out yet" — do not invent data.
+2. Research the observation evening worldwide: Saudi Supreme Court /
+   SPA, UAE Fatwa Council / Sharjah SSAH, Indonesia Kemenag SIHAT /
+   LF PBNU / Muhammadiyah Tarjih, Oman Awqaf, Malaysia, Pakistan
+   Ruet-e-Hilal, hilalcommittee.org (US), imam-us.org (US Shia),
+   New Crescent Society (UK), moonsighting.com overview. Determine:
+   seen where / not seen where, and the resulting 1st-of-month date.
+3. Verify every reference URL by fetching it (webfetch) before it may
+   enter the DB. Never guess or fabricate a URL. Known quirk: the
+   Saudi MOJ site renders via JS so fetches fail even for valid
+   articles — confirm via web search snippet + the existing DB URL
+   pattern (SupremeCourtNewsDetails.aspx?itemId=N) instead.
+4. Back up first: cp data/app.sqlite /tmp/app.sqlite.bak-YYYYMMDD.
+   Then apply one sqlite3 transaction: close the old month
+   (end_gregorian + length_days) ONLY if its successor start is now
+   known; insert the new month row (status confirmed, English +
+   Arabic summaries); insert its sighting rows (verified = 1) and
+   ≥2 verified references with English + Arabic text.
+5. Verify locally: chain check (old end + 1 = new start), then boot
+   the app and check /api/v1/months/:year/:month and
+   /api/v1/today?date=<new start> plus ?date=<today>. Then
+   bun run typecheck and bun run test (must stay green).
+6. Server (read deploy.env for DEPLOY_SSH/PATH/SERVICE/PORT):
+   backup server DB to /tmp, confirm the new month_key is absent,
+   pipe the SAME tested SQL via ssh, recount rows, then
+   bun run build and restart with systemctl --user restart
+   $DEPLOY_SERVICE (it is a USER unit — plain systemctl will wrongly
+   report inactive). Verify: /health returns ok, /api/v1/today
+   returns the new month (previously OUT_OF_RANGE), and the
+   hijri_months dump matches local (diff/md5).
+7. Report: observation date, per-country results, 1st-of-month date,
+   any disputes recorded, local + server verification output, and
+   what remains open (the next observation evening).
+
+Rules: never forecast a month start (open months keep end NULL);
+never edit an applied migration (data edits are direct SQL, not
+schema); every DB row anchors to a real fetched reference; Arabic
+columns must be filled (fallback to English is allowed only when
+you explicitly flag it untranslated); keep the reply short.
