@@ -80,9 +80,30 @@ export async function buildClientAssets(): Promise<void> {
 	console.log(`Built client assets → dist/ (version ${assets.version})`);
 }
 
-export const manifestExists = (): boolean => existsSync(MANIFEST_PATH)
+// AOT builds embed dist/ + public/ via the scripts/compile.ts plugin,
+// which claims this specifier before the placeholder file resolves.
+// JIT runs load the empty placeholder and fall through to disk below.
+let embeddedPromise:
+	| Promise<{ manifest: InertiaAssets | null; files: Record<string, string>; publicFiles: Record<string, string> } | null>
+	| undefined;
+function loadEmbedded() {
+	embeddedPromise ??= import("./embedded-assets").catch(() => null);
+	return embeddedPromise;
+}
 
-export function loadManifest(): InertiaAssets {
+/** Embedded payloads are base64 (binary-safe — never route through utf8). */
+const decodeEmbedded = (b64: string): ArrayBuffer => {
+	const buf = Buffer.from(b64, "base64");
+	return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
+};
+
+export async function manifestExists(): Promise<boolean> {
+	return (await loadEmbedded())?.manifest != null || existsSync(MANIFEST_PATH);
+}
+
+export async function loadManifest(): Promise<InertiaAssets> {
+	const embedded = await loadEmbedded();
+	if (embedded?.manifest) return embedded.manifest;
 	const raw = readFileSync(MANIFEST_PATH, "utf8");
 	try {
 		return JSON.parse(raw) as InertiaAssets;
@@ -95,18 +116,41 @@ const CONTENT_TYPES: Record<string, string> = {
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
+  '.png': 'image/png',
 }
 
 /** Serves /assets/* from dist/assets with long-lived caching (hashed names). */
 export async function serveAsset(relPath: string | undefined): Promise<Response> {
   if (!relPath || relPath.includes('..')) return new Response('Not found', { status: 404 })
+  const ext = relPath.slice(relPath.lastIndexOf('.'))
+  const headers = {
+    'content-type': CONTENT_TYPES[ext] ?? 'application/octet-stream',
+    'cache-control': 'public, max-age=31536000, immutable',
+  }
+  const embeddedFile = (await loadEmbedded())?.files[relPath]
+  if (embeddedFile !== undefined) return new Response(decodeEmbedded(embeddedFile), { headers })
   const file = Bun.file(`${ASSETS_DIR}/${relPath}`)
   if (!(await file.exists())) return new Response('Not found', { status: 404 })
+  return new Response(file, { headers })
+}
+
+const PUBLIC_DIR = 'public'
+
+/** Serves a tracked public/ file (currently only og.png) — embedded in
+ *  AOT builds, read from disk otherwise. */
+export async function servePublicFile(
+  relPath: string,
+  cacheControl = 'public, max-age=31536000, immutable',
+): Promise<Response> {
+  if (relPath.includes('..')) return new Response('Not found', { status: 404 })
   const ext = relPath.slice(relPath.lastIndexOf('.'))
-  return new Response(file, {
-    headers: {
-      'content-type': CONTENT_TYPES[ext] ?? 'application/octet-stream',
-      'cache-control': 'public, max-age=31536000, immutable',
-    },
-  })
+  const headers = {
+    'content-type': CONTENT_TYPES[ext] ?? 'application/octet-stream',
+    'cache-control': cacheControl,
+  }
+  const embeddedFile = (await loadEmbedded())?.publicFiles[relPath]
+  if (embeddedFile !== undefined) return new Response(decodeEmbedded(embeddedFile), { headers })
+  const file = Bun.file(`${PUBLIC_DIR}/${relPath}`)
+  if (!(await file.exists())) return new Response('Not found', { status: 404 })
+  return new Response(file, { headers })
 }

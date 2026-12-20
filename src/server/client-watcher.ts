@@ -46,7 +46,7 @@ export function startClientWatcher(assets: InertiaAssets): void {
       // Hot-swap the manifest in place: every middleware/closure that
       // captured `assets` (inertiaMiddleware, onError, notFound) reads the
       // new version + hashed filenames on the next request.
-      Object.assign(assets, loadManifest());
+      Object.assign(assets, await loadManifest());
       invalidateSsrRenderer();
 
       console.log(
