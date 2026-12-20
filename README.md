@@ -151,6 +151,7 @@ sighting, another cloudy) are recorded as `not_seen` rows, not hidden.
 | Variable | Default | Notes |
 | --- | --- | --- |
 | `PORT` | `4000` | In dev, auto-increments to the next free port if busy (prod fails fast) |
+| `HOST` | _(all interfaces)_ | Bind address; `127.0.0.1` behind a same-host reverse proxy |
 | `APP_URL` | `http://localhost:4000` | Absolute base URL (sitemap, OAuth redirects) |
 | `DATABASE_PATH` | `./data/app.sqlite` | |
 | `SSR` | `true` | `false` ships an empty shell — client renders from scratch (no hydrate) |
