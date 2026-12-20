@@ -7,7 +7,11 @@ contributions broke the architecture by inventing their own layout.
 
 ## Stack
 
-- **Bun >= 1.4** — runtime, bundler, and test runner.
+- **Bun >= 1.4** — runtime, bundler, and test runner. **Bun >= 1.5** on the
+  build host for the AOT production binary (`scripts/compile.ts` →
+  self-contained executable: embedded migrations + `dist/` + tracked
+  `public/`, strict code generation; see `prompts/deploy-systemd.txt`).
+  Production deploys AOT by default.
 - **Hono 4.x** (HTTP). Stable, runtime-agnostic; served via `Bun.serve` with
   `app.fetch` (Bun hands the server to fetch as its 2nd arg → `c.env`).
 - **bun:sqlite** — synchronous, zero-ORM. Schema lives in `migrations/`
@@ -36,7 +40,7 @@ src/
 │   ├── mailer.ts           # mail drivers: log / resend / mailtrap
 │   ├── rate-limit.ts       # in-memory fixed-window rate limiter
 │   ├── logger.ts           # batched request logging + x-request-id
-│   ├── compress.ts         # gzip compression (node:zlib, not CompressionStream)
+│   ├── compress.ts         # Brotli/gzip compression (node:zlib, not CompressionStream)
 │   ├── cache.ts            # CDN cache middleware: cacheablePublic + noStore
 │   ├── security.ts         # CSRF origin check + hardening headers (hono/secure-headers)
 │   ├── metrics.ts          # in-memory Prometheus metrics + /metrics endpoint
@@ -74,7 +78,11 @@ src/
 
 3. **All SQL lives in `db.ts`** as prepared statements created at module
    load (`db.query(...)`). Schema changes are new numbered files
-   `migrations/000N_*.sql`; never edit an applied migration. Keep `db.ts`
+   `migrations/000N_*.sql`; never edit an applied migration — and
+   register each new file's text import in `src/server/migrations.ts`
+   (`MIGRATIONS`, filename order): migrations are embedded in the
+   process, not read from disk, so an unregistered file never runs
+   (`tests/migrations.test.ts` guards the drift). Keep `db.ts`
    a single file — one coherent module reads better than a tree of small
    domain files; reconsider splitting by domain only past ~600–800 lines.
 
