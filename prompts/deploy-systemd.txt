@@ -191,8 +191,7 @@ Steps:
    (lowercase, other characters -> -), as the service name. Create
    /etc/systemd/system/<service>.service (a user unit at
    ~/.config/systemd/user/<service>.service managed with
-   `systemctl --user` is equally fine — this project's prod
-   deployment uses one) with WorkingDirectory
+   `systemctl --user` is equally fine) with WorkingDirectory
    set to the install path, running per mode. Include
    `Type=simple`, `Restart=always`, and `RestartSec=3` in
    `[Service]` for both modes (plus `Description`/

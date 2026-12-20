@@ -25,13 +25,13 @@ DEPLOY_MODE=aot (plus DEPLOY_COMMIT) back to deploy.env after
 a successful update (step 7). Do not silently keep such a
 server on JIT.
 
-Unit scope: this project's prod unit is a USER unit
-(`systemctl --user is-active DEPLOY_SERVICE` active, the
-system scope inactive; unit file
-~/.config/systemd/user/<service>.service, paths use %h).
-On such a deployment every `sudo systemctl` below means
-`systemctl --user` (no sudo) and `/etc/systemd/system/`
-means `~/.config/systemd/user/`.
+Unit scope: if DEPLOY_SERVICE runs as a USER unit
+(`systemctl --user is-active DEPLOY_SERVICE` active while
+the system scope is inactive; unit file
+~/.config/systemd/user/<service>.service, paths use %h),
+every `sudo systemctl` below means `systemctl --user`
+(no sudo) and `/etc/systemd/system/` means
+`~/.config/systemd/user/`.
 
 Read deploy.env, then update the app:
 
