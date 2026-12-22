@@ -6,6 +6,7 @@
 
 <Link
   href={href}
+  dir="ltr"
   class={`inline-flex items-center gap-2 font-bold text-gh-ink tracking-tight hover:no-underline ${className}`}
 >
   <!-- G-crescent mark (generated PNG): deep mustard in light (the
@@ -26,7 +27,7 @@
     height="28"
     class="hidden dark:block shrink-0"
   />
-  <span class="leading-none"
+  <span class="leading-none font-display"
     ><span class="font-medium">Global</span><span class="font-bold dark:text-gh-gold">Hilal</span></span
   >
 </Link>

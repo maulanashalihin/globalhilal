@@ -57,12 +57,14 @@
           <p class="m-0 mb-4 text-sm font-semibold tabular-nums text-[#e3b93e]">
             {t.home.kicker(fmtDate(today.gregorian.date, locale), fmtNum(today.hijri.day, locale))}
           </p>
-          <h1 class="m-0 font-bold leading-[0.95] tracking-tight tabular-nums text-[2.6rem] md:text-[4.15rem]">
+          <h1
+            class={`m-0 font-bold tracking-tight tabular-nums ${isAr ? 'text-[2.9rem] leading-[1.1] md:text-[4.6rem]' : 'text-[2.6rem] leading-[0.95] md:text-[4.15rem]'}`}
+          >
             {fmtNum(today.hijri.day, locale)} {monthPrimary} {fmtNum(today.hijri.year, locale)}
           </h1>
           <p class="m-0 mt-3 flex justify-center md:justify-start">
             <span
-              class={`text-[1.55rem] leading-snug text-[#ddd6c4] ${isAr ? '' : 'font-arabic'}`}
+              class={`text-[#e6dfcd] ${isAr ? 'text-[2rem] leading-[1.05]' : 'text-[3rem] leading-[1.05] font-arabic'}`}
               lang={isAr ? 'en' : 'ar'}
               dir={isAr ? 'ltr' : 'rtl'}
             >

@@ -99,7 +99,15 @@ Scale in use (keep the steps close; big jumps read as unbalanced):
 
 - Hero date (Home): `text-[2.6rem] md:text-[4.15rem]`, bold, tight,
   `tabular-nums`; moon beside it is 160px. Secondary-language month name
-  under it: `text-[1.55rem]` cream on night.
+  under it: cream on night — **3rem** when Arabic (Scheherazade's small
+  metrics need the bump to reach optical parity), `2rem` when Latin
+  on Arabic pages (Today: 2.2rem / 1.7rem) — the two secondaries must
+  stay visually comparable to each other, not just to the primary.
+- Arabic display text is optically ~1.3× smaller than Latin at the same
+  nominal size (thin strokes, small glyph body): bump Arabic primaries
+  accordingly — Home hero `md:text-[4.6rem]`, Today date `3.05rem`,
+  Calendar titles `1.35rem` — and give them `leading-[1.1]`, not the
+  Latin `0.95`.
 - Page H1s: ~`text-[1.9rem]`–`2rem` bold tight. Section H2: `1.4rem`.
 - Lead/body: `1.05rem` with `leading-[1.75]`; secondary rows/notes
   `0.95rem` leading relaxed; small labels `0.72rem` bold uppercase
@@ -181,6 +189,14 @@ Wordmark lockup (`Brand.svelte`, reused in header/auth/sidebar):
 - Mark 28px (`dark:hidden` mustard / `hidden dark:block` gold — CSS only).
 - "Global" **medium** ink + "Hilal" **bold** — ink in light,
   `dark:text-gh-gold` in dark. Never gold text in light.
+- The lockup is one Latin unit in both locales: the container is
+  `dir="ltr"` so its internal order is always mark → wordmark, while
+  the unit itself anchors at the inline start (right edge in RTL).
+  Letting RTL flex mirror the inside puts the G after the wordmark,
+  which reads wrong. The G letterform is **never mirrored**. The
+  wordmark spans are locked to `font-display` so the Latin name never
+  inherits `font-arabic` on Arabic pages (which made it render in a
+  serif face). Do not translate the wordmark.
 - Footer (always night): mark `logo-dark.png` 24px, "Global" medium
   `#f2ede0`, "Hilal" bold `#e3b93e`.
 

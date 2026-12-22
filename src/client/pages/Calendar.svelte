@@ -81,7 +81,7 @@
               {/if}
             </span>
             <div class="min-w-0">
-              <p class="m-0 mb-1 font-bold text-[1.15rem] leading-snug">
+              <p class={`m-0 mb-1 font-bold leading-snug ${isAr ? 'text-[1.35rem]' : 'text-[1.15rem]'}`}>
                 <span class="text-gh-soft font-bold tabular-nums me-2">{fmtNum(String(i + 1).padStart(2, '0'), locale)}</span>{#if m.month_key}<Link href={withLocale(locale, `/hijri/${m.month_key}`)}>{monthPrimary}</Link>{:else}{monthPrimary}{/if}
               </p>
               <p class="m-0 flex">

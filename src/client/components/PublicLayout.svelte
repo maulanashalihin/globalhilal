@@ -56,20 +56,24 @@
 </script>
 
 {#snippet langSwitch()}
-  <Link
+  <!-- Plain anchors on purpose: a language switch must be a FULL document
+       load. <html lang/dir> (and title/meta) are only rendered server-side
+       per locale; an Inertia XHR swap updates the props but leaves
+       dir="ltr" stuck on the Arabic page until a manual reload. -->
+  <a
     href={switchLocalePath(url ?? '/', 'en')}
     class={`px-2.5 py-1 rounded-full transition-colors hover:no-underline ${locale === 'en' ? 'bg-surface text-gh-ink font-bold shadow-sm' : 'text-gh-soft hover:text-gh-ink'}`}
     aria-current={locale === 'en' ? 'page' : undefined}
   >
     English
-  </Link>
-  <Link
+  </a>
+  <a
     href={switchLocalePath(url ?? '/', 'ar')}
     class={`px-2.5 py-1 rounded-full transition-colors hover:no-underline ${locale === 'ar' ? 'bg-surface text-gh-ink font-bold shadow-sm' : 'text-gh-soft hover:text-gh-ink'}`}
     aria-current={locale === 'ar' ? 'page' : undefined}
   >
     العربية
-  </Link>
+  </a>
 {/snippet}
 
 <div
@@ -157,18 +161,20 @@
   <footer class="border-t border-[#e3b93e]/35 bg-gh-night text-[#f2ede0]">
     <div class="w-full max-w-[1120px] mx-auto px-4 md:px-6 py-10 grid gap-8 md:grid-cols-[1.4fr_1fr_1fr]">
       <div>
-        <p class="m-0 mb-1.5 flex items-center gap-2 font-bold">
-          <img
-            src="/brand/logo-dark.png"
-            alt=""
-            width="24"
-            height="24"
-            class="shrink-0"
-          />
-          <span class="leading-none"
-            ><span class="font-medium text-[#f2ede0]">Global</span><span class="font-bold text-[#e3b93e]">Hilal</span
-            ></span
-          >
+        <p class="m-0 mb-1.5 flex font-bold">
+          <span dir="ltr" class="inline-flex items-center gap-2">
+            <img
+              src="/brand/logo-dark.png"
+              alt=""
+              width="24"
+              height="24"
+              class="shrink-0"
+            />
+            <span class="leading-none"
+              ><span class="font-medium font-display text-[#f2ede0]">Global</span><span class="font-bold text-[#e3b93e]">Hilal</span
+              ></span
+            >
+          </span>
         </p>
         <p class="m-0 text-sm text-[#b9c4c9] max-w-[38ch]">
           {t.footer.tagline}

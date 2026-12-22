@@ -82,12 +82,14 @@
       </div>
       <div>
         <p class="m-0 mb-1 text-sm text-[#e3b93e]">{fmtDate(today.gregorian.date, locale)} · {today.gregorian.timezone}</p>
-        <p class="m-0 font-bold tracking-tight leading-none tabular-nums text-[2.8rem]">
+        <p
+          class={`m-0 font-bold tracking-tight tabular-nums ${isAr ? 'text-[3.05rem] leading-[1.1]' : 'text-[2.8rem] leading-none'}`}
+        >
           {fmtNum(today.hijri.day, locale)} {monthPrimary} {fmtNum(today.hijri.year, locale)}
         </p>
         <p class="m-0 mt-2 flex justify-start">
           <span
-            class={`text-[1.4rem] ${isAr ? '' : 'font-arabic'}`}
+            class={isAr ? 'text-[1.7rem] leading-[1.05]' : 'text-[2.2rem] leading-[1.05] font-arabic'}
             lang={isAr ? 'en' : 'ar'}
             dir={isAr ? 'ltr' : 'rtl'}
           >
