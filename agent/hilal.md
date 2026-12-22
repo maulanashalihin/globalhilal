@@ -1,7 +1,7 @@
 ---
 description: Pemantau rukyat hilal GlobalHilal — memantau pengumuman hilal tiap jam pada jendela observasi dan men-seed data bulan baru bila sudah ada keputusan resmi
 mode: primary
-model: opencode/muse-ember-1.1-free
+model: opencode-go/muse-ember-1.1
 permission:
   bash:
     "*": deny
