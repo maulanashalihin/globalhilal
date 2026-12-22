@@ -73,3 +73,34 @@ export const noStore = async (c: Context<AppEnv>, next: Next) => {
 	await next();
 	c.res.headers.set("Cache-Control", "private, no-store");
 };
+
+/**
+ * Canonicalize `?_spa=1` (and version-key `?v=`) browser document loads
+ * back to the clean URL. The client sends both on every XHR, but a stray
+ * param on a document load must never render: it would leak into page.url
+ * and the address bar, and the HTML would be cached under the XHR key —
+ * later Inertia visits then receive HTML instead of JSON and the client
+ * renders it in its error dialog. XHR itself (which carries `x-inertia`)
+ * is untouched and still returns JSON. Mount globally, before routes.
+ */
+export const stripSpaParam = async (c: Context<AppEnv>, next: Next) => {
+	if (
+		c.req.method === "GET" &&
+		!c.req.header("x-inertia") &&
+		(c.req.query("_spa") !== undefined || c.req.query("v") !== undefined)
+	) {
+		let pathname: string;
+		let search: string;
+		try {
+			const url = new URL(c.req.url, "http://localhost");
+			url.searchParams.delete("_spa");
+			url.searchParams.delete("v");
+			pathname = url.pathname;
+			search = url.searchParams.toString();
+		} catch {
+			return next();
+		}
+		return c.redirect(`${pathname}${search ? `?${search}` : ""}`, 302);
+	}
+	await next();
+};

@@ -129,6 +129,15 @@ Scale in use (keep the steps close; big jumps read as unbalanced):
   `prefers-color-scheme`, else light. Never write `el.style.*` there or
   anywhere — the CSP (`style-src 'self'` + nonce, no unsafe-hashes)
   blocks inline styles (this caused 110 console errors from `Stars`).
+- SPA cache keys: the client appends `?_spa=1&v=<bundle version>` to every
+  XHR (seeded from the booted page in `app.ts` setup, refreshed on every
+  success). The server strips both params from the canonical `page.url`
+  and the 409 Location, 302s document loads carrying them
+  (`stripSpaParam` in `cache.ts`, mounted in `app.ts`), and marks JSON
+  cacheable only when `v` matches the current version (else `no-store`).
+  Never let either param leak: HTML cached under the XHR key poisons
+  later visits — they receive HTML instead of JSON and Inertia renders
+  it in `#inertia-error-dialog` (dulak commits `a3d0aa6`/`bdaf281`).
 - Toggle: `src/client/components/ThemeToggle.svelte`, present in **every**
   layout (public header desktop + mobile, auth corner, admin header).
   Stateless: icon is CSS (`dark:hidden` moon / `hidden dark:block` sun),

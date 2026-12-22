@@ -40,6 +40,7 @@ import {
 } from "./routes/admin-hijri.routes";
 import { uploadsRoutes } from "./routes/uploads.routes";
 import { DEFAULT_LOCALE, geoLocale, localeFromPath, stripLocalePrefix, withLocalePrefix } from "./locale";
+import { stripSpaParam } from "./cache";
 import { checkOrigin } from "./security";
 import { safeUrl } from "./url";
 import { ValidationFailed } from "./validation";
@@ -216,6 +217,11 @@ export function createApp(assets: InertiaAssets) {
 			return next();
 		return globalLimiter(c, next);
 	});
+
+	// `?_spa`/`?v` are XHR-only cache keys (see client `app.ts`): HTML must
+	// never be cached under them, or later XHR visits receive HTML instead
+	// of JSON. Canonicalize leaked document loads before they reach routes.
+	app.use(stripSpaParam);
 
 	app.onError(async (err, c) => {
 		logError(c, err);

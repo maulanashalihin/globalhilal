@@ -231,6 +231,50 @@ describe("inertia protocol", () => {
 		);
 	});
 
+	it("keeps the XHR-only _spa/v keys out of the canonical page URL", async () => {
+		// ?_spa=1&v=<version> separates the edge JSON key from the HTML key
+		// and pins one asset generation. Neither may leak into page.url —
+		// a document load under that key would cache HTML where XHR
+		// expects JSON and the visit fails (Inertia error dialog).
+		const res = await call("/en/docs?_spa=1&v=test-version", {
+			headers: xhr,
+		});
+		expect(res.status).toBe(200);
+		const data = await res.json();
+		expect(data.component).toBe("Docs");
+		expect(data.url).toBe("/en/docs");
+		// Matching v => version-keyed payload is edge-cacheable.
+		expect(res.headers.get("cache-control")).toContain("s-maxage=300");
+	});
+
+	it("answers no-store for XHR without the matching v key", async () => {
+		const res = await call("/en/docs?_spa=1", { headers: xhr });
+		expect(res.status).toBe(200);
+		expect(res.headers.get("cache-control")).toBe("no-store");
+	});
+
+	it("redirects _spa document loads to the canonical URL", async () => {
+		// A browser document load (no x-inertia) carrying ?_spa must not
+		// render — it would cache HTML under the XHR-only key.
+		const res = await call("/en/docs?_spa=1");
+		expect(res.status).toBe(302);
+		const location = res.headers.get("location") ?? "";
+		expect(location).toContain("/en/docs");
+		expect(location).not.toContain("_spa");
+	});
+
+	it("keeps _spa/v out of the 409 location", async () => {
+		const cookie = await registerUser("spa409@example.com");
+		const res = await call("/dashboard?_spa=1&v=stale", {
+			headers: { ...xhr, cookie, "x-inertia-version": "stale" },
+		});
+		expect(res.status).toBe(409);
+		const location = res.headers.get("x-inertia-location") ?? "";
+		expect(location).toContain("/dashboard");
+		expect(location).not.toContain("_spa");
+		expect(location).not.toContain("v=stale");
+	});
+
 	it("renders NotFound page payload for unknown routes", async () => {
 		const res = await call("/does-not-exist", { headers: xhr });
 		expect(res.status).toBe(404);
