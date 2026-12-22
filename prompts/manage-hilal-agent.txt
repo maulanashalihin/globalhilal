@@ -1,0 +1,154 @@
+# Manage the hilal-monitoring AI agent (production server)
+
+Runbook for the headless OpenCode agent that watches rukyatul hilal on
+GlobalHilal production and seeds month data during observation evenings.
+Read this before touching anything agent-related on the server. The
+manual monthly alternative is prompts/update-hilal.txt (human-pasted,
+direct SQL); the agent automates the same ruleset hourly — methodology
+is identical, only the writer differs (hilalctl, not raw SQL).
+
+## What runs, in order
+
+systemd timer (hourly) -> /opt/globalhilal-agent/run.sh (gate) ->
+`opencode run --standalone --agent hilal "<prompt>"` -> agent researches
+with webfetch/websearch -> writes ONLY via `hilalctl` -> prod SQLite.
+
+- Gate: run.sh exits 0 immediately unless hilalctl status says the
+  observation window is open: eve of Hijri day 29 from 16:00 WIB to next
+  day 13:00, and eve of day 30 (same hours) if the month completes 30.
+  Outside the window the hourly timer is a no-op (no model call billed).
+- The agent seeds `provisional` on credible seen reports, upgrades to
+  `confirmed` on official decision announcements, seeds istikmal months
+  (confirmed, not_seen rows only) on official completion announcements,
+  and enriches/corrects content via `hilalctl update` as reports develop.
+  It NEVER forecasts a start date and never deletes rows.
+
+## Where things live
+
+Repo (source of truth, commit here first):
+  agent/hilal.md                       agent definition + system prompt
+  agent/hilalctl.py                    validated DB writer (status/seed/update)
+  agent/run.sh                         gate + opencode launch
+  agent/opencode.json                  websearch provider pin (see below)
+  agent/globalhilal-hilal-agent.service / .timer
+
+Prod server (maulana@maulana.underconst.com, per deploy.env):
+  /opt/globalhilal-agent/.opencode/agents/hilal.md
+  /opt/globalhilal-agent/hilalctl      (chmod 755; copy of hilalctl.py)
+  /opt/globalhilal-agent/run.sh        (chmod 755)
+  /opt/globalhilal-agent/opencode.json
+  /opt/globalhilal-agent/backups/      app-*.sqlite, last 10 kept
+  /etc/systemd/system/globalhilal-hilal-agent.{service,timer}
+  DB (written): /opt/globalhilal/data/app.sqlite  ($GH_DB in unit)
+  Service runs as User=maulana, HOME=/home/maulana (opencode auth lives
+  there), TZ=Asia/Jakarta.
+
+## Model — read before changing
+
+Current: `opencode/muse-ember-1.1-free` (model line in agent/hilal.md).
+
+The paid `opencode-go/muse-ember-1.1` is BROKEN on prod: the workspace
+OpenCode Go subscription has ended ("The OpenCode Go subscription for
+this API key's workspace has ended"). Agent runs fail outright with it.
+To switch back to paid: (1) renew the Go subscription via the console
+link in that error (owner action), (2) edit the model line, (3) scp +
+verify (below). Do not "fix" a dead model by disabling the timer.
+
+## Websearch — the pin is load-bearing
+
+/opt/globalhilal-agent/opencode.json MUST contain:
+  {"websearch": {"provider": "firecrawl"}}
+
+Why: unpinned, the websearch tool asks an interactive provider-selection
+prompt; a headless run cannot answer and the search dies with "Web
+search cancelled / request for input this run cannot answer". Provider
+"opencode" (Console) is NOT available on this server. Firecrawl works
+with NO API key file — it is proxied via the stored OpenCode account,
+same as on the dev machine. Never copy search API keys to the server.
+webfetch needs no pin and always works; the prompt is webfetch-first
+(moonsighting.com monthly reports, kemenag.go.id, bmkg.go.id, nu.or.id,
+spa.gov.sa, hilalcommittee.org) with websearch as discovery bonus.
+
+## hilalctl reference
+
+  hilalctl status            JSON: open month, pending month + observation
+                             evenings, existing pending data, pending
+                             witness reports, window{open,reason}
+  hilalctl seed <<'EOF'...   create/promote/append pending month + close
+                             predecessor (chain: start = prev+29 seen, or
+                             +30 seen-day30/istikmal). Requires >=2 https
+                             references (>=1 official/org; confirmed needs
+                             an official decision ref) and evidence
+                             (>=1 verified seen, or istikmal: confirmed +
+                             >=1 verified not_seen). Published start dates
+                             are immutable; later runs only append/upgrade.
+  hilalctl update <<'EOF'... field-level edits (verified flips, note
+                             fixes, late Arabic fills, summary refresh,
+                             reference corrections) — rows of the monitored
+                             month ONLY (open/pending target); archive
+                             months rejected. Deletions: never.
+
+Every write takes a timestamped backup first (backups/, last 10).
+GH_FAKE_NOW=<ISO> overrides the clock for tests — never set it in the
+unit or shell profiles.
+
+## Day-to-day management
+
+  Timer/status:   systemctl list-timers globalhilal-hilal-agent.timer
+                  systemctl status globalhilal-hilal-agent.timer
+  Logs:           journalctl -u globalhilal-hilal-agent.service -n 100 --no-pager
+                  (agent transcript per run is the audit trail)
+  Manual run:     sudo systemctl start globalhilal-hilal-agent.service
+                  (still gated; exits instantly outside the window)
+  Force one run:  as maulana with unit env (GH_DB, PATH incl.
+                  /opt/globalhilal-agent + ~/.opencode/bin, HOME):
+                  HILAL_AGENT_FORCE=1 /opt/globalhilal-agent/run.sh
+                  — bypasses the gate; prompt still forbids seeding
+                  without announcements. Use bounded prompts for smokes.
+  Pause agent:    sudo systemctl disable --now globalhilal-hilal-agent.timer
+  Resume agent:   sudo systemctl enable --now globalhilal-hilal-agent.timer
+
+## Updating agent files (repo -> prod)
+
+  scp agent/hilal.md    $DEPLOY_SSH:/opt/globalhilal-agent/.opencode/agents/hilal.md
+  scp agent/hilalctl.py $DEPLOY_SSH:/opt/globalhilal-agent/hilalctl
+  scp agent/run.sh      $DEPLOY_SSH:/opt/globalhilal-agent/run.sh
+  scp agent/opencode.json $DEPLOY_SSH:/opt/globalhilal-agent/opencode.json
+  ssh: chmod 755 hilalctl run.sh
+  (units only when changed: scp to /tmp, sudo cp /etc/systemd/system/,
+   sudo systemctl daemon-reload)
+No app binary rebuild is needed for agent-only changes.
+
+## Verification checklist
+
+  cd /opt/globalhilal-agent && opencode debug agents   # model = expected?
+  GH_DB=/opt/globalhilal/data/app.sqlite hilalctl status
+  One-shot smoke: opencode run --standalone --agent hilal
+    'HANYA hilalctl status + satu websearch, laporkan 3 baris.'
+  DB spot-check: sqlite3 -readonly app.sqlite
+    "SELECT month_key,start_gregorian,status FROM hijri_months
+     ORDER BY start_gregorian DESC LIMIT 3;"
+
+## Troubleshooting
+
+  Web Search cancelled        -> opencode.json pin lost? cat it; must be
+                                 firecrawl. (Webfetch still works meanwhile.)
+  Subscription ended error    -> model is paid Go but lapsed; see Model.
+  Agent ran, seeded nothing   -> normal outside window / before official
+                                 announcements. Check status .window and
+                                 the run transcript; never force-seed.
+  Bad write by agent          -> rows are append/edit-only and backed up:
+                                 targeted fix via hilalctl update, or full
+                                 restore: stop the agent timer AND the app
+                                 (sudo systemctl stop globalhilal), copy
+                                 backups/app-*.sqlite over app.sqlite,
+                                 start app, restart timer.
+  Timer fires, nothing in log -> gated exit outside window (by design).
+
+## Security model (do not loosen casually)
+
+Agent bash allowlist: `hilalctl *`, `sqlite3 -readonly *`, `date *` only;
+edit/write/task denied; webfetch/websearch allowed. Runs as maulana
+(same user as app + DB owner). No secret files in /opt/globalhilal-agent.
+Start-date corrections, deletions, and witness-testimony approvals stay
+human-only via /admin/hijri.
