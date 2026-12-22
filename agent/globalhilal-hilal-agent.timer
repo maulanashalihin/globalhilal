@@ -1,0 +1,11 @@
+[Unit]
+Description=Hourly GlobalHilal hilal-monitoring agent run (gated to observation evenings)
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=180
+Persistent=true
+Unit=globalhilal-hilal-agent.service
+
+[Install]
+WantedBy=timers.target

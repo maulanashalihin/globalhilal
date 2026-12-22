@@ -1,0 +1,19 @@
+[Unit]
+Description=GlobalHilal hilal-monitoring agent (OpenCode headless)
+After=network-online.target globalhilal.service
+Wants=network-online.target globalhilal.service
+
+[Service]
+Type=oneshot
+User=maulana
+WorkingDirectory=/opt/globalhilal-agent
+Environment=HOME=/home/maulana
+Environment=GH_DB=/opt/globalhilal/data/app.sqlite
+Environment=GH_BACKUP_DIR=/opt/globalhilal-agent/backups
+Environment=PATH=/opt/globalhilal-agent:/home/maulana/.opencode/bin:/usr/local/bin:/usr/bin:/bin
+Environment=TZ=Asia/Jakarta
+ExecStart=/opt/globalhilal-agent/run.sh
+TimeoutStartSec=20min
+
+[Install]
+WantedBy=multi-user.target
