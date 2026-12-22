@@ -52,7 +52,7 @@
           bind:value={tzInput}
           list="tz-list"
           aria-label={t.today.timezone}
-          class="h-10 px-3 border border-gh-line rounded-md bg-gh-sky text-gh-ink text-sm w-[210px]"
+          class="h-10 px-3 border border-gh-line rounded-md bg-surface text-gh-ink text-sm w-[210px]"
         />
         <datalist id="tz-list">
           {#each COMMON_ZONES as z (z)}
@@ -70,13 +70,13 @@
   </div>
 
   {#if tzFallback}
-    <p class="px-4 py-3 text-sm font-medium rounded-md border border-gh-gold bg-gh-gold-soft text-gh-gold">
+    <p class="px-4 py-3 text-sm font-medium rounded-e-md border-s-4 border-gh-gold-bright bg-surface text-gh-ink shadow-sm">
       {t.warnings.unknownTz(tzFallback)}
     </p>
   {/if}
 
   {#if today}
-    <section class="rounded-lg bg-gh-night text-[#f2ede0] px-6 py-8 md:px-10 flex gap-7 items-center flex-wrap">
+    <section class="rounded-sm bg-gh-night text-[#f2ede0] px-6 py-8 md:px-10 flex gap-7 items-center flex-wrap">
       <div class="text-[#e3b93e] shrink-0">
         <Crescent day={today.hijri.day} size={128} id="today-moon" />
       </div>
@@ -85,24 +85,26 @@
         <p class="m-0 font-bold tracking-tight leading-none tabular-nums text-[2.8rem]">
           {fmtNum(today.hijri.day, locale)} {monthPrimary} {fmtNum(today.hijri.year, locale)}
         </p>
-        <p
-          class={`m-0 mt-2 text-[1.4rem] ${isAr ? '' : 'font-arabic'}`}
-          lang={isAr ? 'en' : 'ar'}
-          dir={isAr ? 'ltr' : 'rtl'}
-        >
-          {monthSecondary}
+        <p class="m-0 mt-2 flex justify-start">
+          <span
+            class={`text-[1.4rem] ${isAr ? '' : 'font-arabic'}`}
+            lang={isAr ? 'en' : 'ar'}
+            dir={isAr ? 'ltr' : 'rtl'}
+          >
+            {monthSecondary}
+          </span>
         </p>
       </div>
       <p class="w-full m-0"><StatusBadge status={today.determination.status} {locale} /></p>
     </section>
 
     {#if today.warning}
-      <p class="px-4 py-3 mt-4 text-sm font-medium rounded-md border border-gh-gold bg-gh-gold-soft text-gh-gold">
+      <p class="px-4 py-3 mt-4 text-sm font-medium rounded-e-md border-s-4 border-gh-gold-bright bg-surface text-gh-ink shadow-sm">
         {t.warnings.provisional}
       </p>
     {/if}
 
-    <section class="mt-6 border-t-2 border-gh-gold pt-4">
+    <section class="mt-6">
       <p class="m-0 mb-2 leading-relaxed">{today.determination.decision_summary}</p>
       {#if today.determination.sighted_in.length > 0}
         <p class="m-0 mb-2 text-sm">
@@ -111,7 +113,7 @@
       {/if}
       <p class="m-0 text-sm text-gh-soft">
         {t.common.nextWatching}: <strong class="text-gh-ink">{fmtDate(today.next_observation_date, locale)}</strong> ·
-        <Link href={withLocale(locale, `/hijri/${today.hijri.month_key}`)} class="font-semibold">{t.common.monthDetail}</Link>
+        <Link href={withLocale(locale, `/hijri/${today.hijri.month_key}`)} class="font-semibold text-gh-ink underline decoration-gh-gold-bright decoration-2 underline-offset-4">{t.common.monthDetail}</Link>
       </p>
     </section>
   {:else}

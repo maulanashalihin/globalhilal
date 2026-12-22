@@ -8,8 +8,8 @@
     status === 'confirmed'
       ? 'bg-gh-panel text-gh-ink border-gh-line border-s-4 border-s-green-600'
       : status === 'corrected'
-        ? 'bg-gh-gold-soft text-gh-gold border-gh-gold'
-        : 'bg-gh-gold-soft text-gh-gold border-gh-gold',
+        ? 'bg-surface text-gh-ink border-gh-gold-bright shadow-sm'
+        : 'bg-surface text-gh-ink border-gh-gold-bright shadow-sm',
   )
   const label = $derived(dict(locale).status[status] ?? status)
 </script>

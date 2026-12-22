@@ -2,6 +2,11 @@
   /**
    * Deterministic star field — positions derive from the index (no
    * Math.random), so SSR HTML and client hydration match exactly.
+   *
+   * Twinkle uses SVG SMIL (<animate>) rather than an inline `style`
+   * attribute: the app CSP is `style-src 'self' 'nonce-…'`, which blocks
+   * applying style attributes client-side (one console error per star)
+   * and kills the CSS animation. SMIL needs no styles at all.
    */
   let { count = 90 }: { count?: number } = $props()
 
@@ -25,12 +30,14 @@
 
 <svg aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full" focusable="false">
   {#each stars as s (s.x)}
-    <circle
-      cx="{s.x}%"
-      cy="{s.y}%"
-      r={s.r}
-      fill="currentColor"
-      style="animation: gh-twinkle {s.dur}s ease-in-out {s.delay}s infinite"
-    />
+    <circle cx="{s.x}%" cy="{s.y}%" r={s.r} fill="currentColor" opacity="0.25">
+      <animate
+        attributeName="opacity"
+        values="0.2;0.9;0.2"
+        dur="{s.dur}s"
+        begin="-{s.delay}s"
+        repeatCount="indefinite"
+      />
+    </circle>
   {/each}
 </svg>

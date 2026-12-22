@@ -24,6 +24,7 @@
 	--color-gh-panel: var(--gh-panel);
 	--color-gh-gold: var(--gh-gold);
 	--color-gh-gold-soft: var(--gh-gold-soft);
+	--color-gh-gold-bright: var(--gh-gold-bright);
 	--color-gh-night: var(--gh-night);
 	--font-display: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
 	--font-arabic: "Scheherazade New", "Traditional Arabic", "Geeza Pro", "Noto Naskh Arabic", serif;
@@ -36,6 +37,13 @@
 /* --- Base layer --------------------------------------------------------- */
 
 @layer base {
+	/* Paint the page background from the theme token before body styles
+	   arrive — the boot script sets [data-theme], this avoids a white
+	   flash while the stylesheet is still applying. */
+	html {
+		background-color: var(--gh-sky, var(--bg));
+	}
+
 	body {
 		@apply bg-gh-sky text-gh-ink font-sans antialiased leading-normal;
 		margin: 0;

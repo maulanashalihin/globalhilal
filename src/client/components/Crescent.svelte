@@ -5,7 +5,12 @@
    * f = (1 − cos 2π·age/29.53)/2 — waxing shadow exits left, waning
    * enters right. Pure geometry, no images.
    */
-  let { day, size = 160, id = 'moon' }: { day: number; size?: number; id?: string } = $props()
+  let {
+    day,
+    size = 160,
+    id = 'moon',
+    bare = false,
+  }: { day: number; size?: number; id?: string; bare?: boolean } = $props()
 
   const R = 100
   const age = $derived(Math.min(29.53, Math.max(0, day - 1)))
@@ -23,13 +28,14 @@
   role="img"
   aria-label={`Moon phase, day ${day} of the Hijri month`}
 >
-  <title>Moon phase, day {day} of the Hijri month</title>
   <defs>
     <mask id={id}>
       <rect width="200" height="200" fill="white" />
       <circle cx={shadowCx} cy={R} r={R - 1} fill="black" />
     </mask>
   </defs>
-  <circle cx={R} cy={R} r={R - 1} fill="currentColor" opacity="0.16" />
+  {#if !bare}
+    <circle cx={R} cy={R} r={R - 1} fill="currentColor" opacity="0.3" />
+  {/if}
   <circle cx={R} cy={R} r={R - 1} fill="currentColor" mask={`url(#${id})`} />
 </svg>

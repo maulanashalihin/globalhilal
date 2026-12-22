@@ -100,7 +100,8 @@ src/
 
 7. **UI work follows the design system — never invents a parallel one.**
    Before creating or editing UI, read `.llm-wiki/wiki/concepts/ui-design-principles.md`
-   and `ui-anti-patterns.md`. Reuse tokens from `styles.css` / `tailwind.css`
+   and `ui-anti-patterns.md`, plus `.llm-wiki/wiki/concepts/design-tokens.md`
+   for the exact token values and component recipes. Reuse tokens from `styles.css` / `tailwind.css`
    and existing components; don't reach for AI-default aesthetics (beige,
    ghost cards, purple gradients, italic serif accents). New styling = new
    utility classes in the component, per the Tailwind conventions below.
@@ -110,7 +111,8 @@ src/
 
 8. **UI work follows the design system — never invents a parallel one.**
    Before creating or editing UI, read `.llm-wiki/wiki/concepts/ui-design-principles.md`
-   and `ui-anti-patterns.md`. Reuse tokens from `styles.css` and existing
+   and `ui-anti-patterns.md`, plus `.llm-wiki/wiki/concepts/design-tokens.md`
+   for the exact token values and component recipes. Reuse tokens from `styles.css` and existing
    components; don't reach for AI-default aesthetics (beige, ghost cards,
    purple gradients, italic serif accents). New components add co-located
    styles per rule 7.

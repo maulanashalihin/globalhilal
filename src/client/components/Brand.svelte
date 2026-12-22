@@ -8,19 +8,25 @@
   href={href}
   class={`inline-flex items-center gap-2 font-bold text-gh-ink tracking-tight hover:no-underline ${className}`}
 >
-  <svg
-    class="text-gh-gold shrink-0"
-    viewBox="0 0 32 32"
+  <!-- G-crescent mark (generated PNG): deep mustard in light (the
+       generated C's own gold, clearly visible as a chunky shape on
+       paper), bright gold in dark. Wordmark text stays ink in light
+       for legibility and turns gold only in dark. -->
+  <img
+    src="/brand/logo-mustard.png"
+    alt=""
     width="28"
     height="28"
-    fill="none"
-    aria-hidden="true"
+    class="dark:hidden shrink-0"
+  />
+  <img
+    src="/brand/logo-dark.png"
+    alt=""
+    width="28"
+    height="28"
+    class="hidden dark:block shrink-0"
+  />
+  <span class="leading-none"
+    ><span class="font-medium">Global</span><span class="font-bold dark:text-gh-gold">Hilal</span></span
   >
-    <path
-      d="M20.5 4.5A13 13 0 1 0 27.5 20 10.5 10.5 0 0 1 20.5 4.5Z"
-      fill="currentColor"
-    />
-    <circle cx="22.5" cy="10" r="1.6" fill="currentColor" opacity="0.7" />
-  </svg>
-  <span>GlobalHilal</span>
 </Link>

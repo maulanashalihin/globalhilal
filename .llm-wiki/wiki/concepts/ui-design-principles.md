@@ -1,5 +1,6 @@
 ---
 type: concept
+slug: ui-design-principles
 created: 2026-08-07
 updated: 2026-08-07
 ---
@@ -64,6 +65,7 @@ Before declaring UI done, verify:
 
 ## Related
 
+- [[design-tokens]] — the exact token values, gold rules, standard card recipe, logo/wordmark spec
 - [[ui-anti-patterns]]
 - [[in-process-ssr]] — how pages render (SSR + hydration)
 - [[partial-reloads]] — Inertia navigation behavior

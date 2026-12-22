@@ -50,22 +50,22 @@
     {/if}
 
     <div class="grid gap-4 md:grid-cols-3 mb-6">
-      <div class="bg-gh-sky border border-gh-line rounded-lg p-5">
+      <div class="bg-surface border-s-4 border-gh-gold-bright shadow-sm rounded-e-md p-5">
         <p class="m-0 mb-1 text-[2rem] font-bold tabular-nums leading-none">{stats.monthCount}</p>
         <p class="m-0 text-sm text-gh-soft">Months in archive</p>
       </div>
-      <div class="bg-gh-sky border border-gh-line rounded-lg p-5">
+      <div class="bg-surface border-s-4 border-gh-gold-bright shadow-sm rounded-e-md p-5">
         <p class="m-0 mb-1 text-[2rem] font-bold tabular-nums leading-none">{needsAttention}</p>
         <p class="m-0 text-sm text-gh-soft">Need attention ({stats.draftCount} drafts, {stats.provisionalCount} provisional, {stats.monthsMissingReferences.length} missing references)</p>
       </div>
-      <div class="bg-gh-sky border border-gh-line rounded-lg p-5">
+      <div class="bg-surface border-s-4 border-gh-gold-bright shadow-sm rounded-e-md p-5">
         <p class="m-0 mb-1 text-[2rem] font-bold tabular-nums leading-none">{stats.userCount}</p>
         <p class="m-0 text-sm text-gh-soft">Registered users</p>
       </div>
     </div>
 
     <div class="grid gap-4 md:grid-cols-2 items-start">
-      <section class="bg-gh-sky border border-gh-line rounded-lg p-6">
+      <section class="bg-surface border-s-4 border-gh-gold-bright shadow-sm rounded-e-md p-6">
         <div class="flex items-center gap-3 mb-3">
           <h2 class="text-[1.1rem] m-0">Recent months</h2>
           <Link href="/admin/hijri" class="ml-auto text-sm font-semibold">Open Hijri console</Link>
@@ -84,7 +84,7 @@
         </ul>
       </section>
 
-      <section class="bg-gh-sky border border-gh-line rounded-lg p-6">
+      <section class="bg-surface border-s-4 border-gh-gold-bright shadow-sm rounded-e-md p-6">
         <h2 class="text-[1.1rem] m-0 mb-3">Missing references</h2>
         {#if stats.monthsMissingReferences.length === 0}
           <p class="m-0 text-sm text-gh-soft">Every published month has at least one reference. Good.</p>

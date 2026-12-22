@@ -41,7 +41,7 @@
     </section>
     <section>
       <h2 class="m-0 mb-3 text-[0.72rem] font-bold uppercase tracking-[0.2em] text-gh-gold">{t.sources.check}</h2>
-      <div class="border-s-4 border-gh-gold bg-gh-panel rounded-e-md p-5 text-[0.95rem] leading-relaxed">
+      <div class="border-s-4 border-gh-gold-bright bg-surface shadow-sm rounded-e-md p-6 text-[0.95rem] leading-relaxed">
         <p class="m-0 mb-3">
           {t.sources.checkBody1}
         </p>

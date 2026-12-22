@@ -42,16 +42,16 @@
         <table class="w-full border-collapse text-sm">
           <thead>
             <tr>
-              <th class="text-left px-3 py-2.5 border-b border-gh-line whitespace-nowrap text-gh-soft text-xs uppercase tracking-wider bg-gh-sky">
+              <th class="text-left px-3 py-2.5 border-b border-gh-line whitespace-nowrap text-gh-soft text-xs uppercase tracking-wider bg-gh-panel">
                 Name
               </th>
-              <th class="text-left px-3 py-2.5 border-b border-gh-line whitespace-nowrap text-gh-soft text-xs uppercase tracking-wider bg-gh-sky">
+              <th class="text-left px-3 py-2.5 border-b border-gh-line whitespace-nowrap text-gh-soft text-xs uppercase tracking-wider bg-gh-panel">
                 Email
               </th>
-              <th class="text-left px-3 py-2.5 border-b border-gh-line whitespace-nowrap text-gh-soft text-xs uppercase tracking-wider bg-gh-sky">
+              <th class="text-left px-3 py-2.5 border-b border-gh-line whitespace-nowrap text-gh-soft text-xs uppercase tracking-wider bg-gh-panel">
                 Role
               </th>
-              <th class="text-left px-3 py-2.5 border-b border-gh-line whitespace-nowrap text-gh-soft text-xs uppercase tracking-wider bg-gh-sky">
+              <th class="text-left px-3 py-2.5 border-b border-gh-line whitespace-nowrap text-gh-soft text-xs uppercase tracking-wider bg-gh-panel">
                 Joined
               </th>
             </tr>

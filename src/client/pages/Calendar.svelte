@@ -41,7 +41,7 @@
       <label class="ms-auto flex items-center gap-2 text-sm text-gh-soft">
         {t.calendar.year}
         <select
-          class="h-10 px-3 border border-gh-line rounded-md bg-gh-sky text-gh-ink text-sm cursor-pointer"
+          class="h-10 px-3 border border-gh-line rounded-md bg-surface text-gh-ink text-sm cursor-pointer"
           value={selectedYear ?? ''}
           onchange={pickYear}
         >
@@ -63,29 +63,41 @@
       {#each months as m, i (m.hijri_month)}
         {@const monthPrimary = isAr ? m.month_ar : m.month_en}
         {@const monthSecondary = isAr ? m.month_en : m.month_ar}
-        <li class="bg-gh-sky p-5 flex gap-4 items-start transition-colors hover:bg-gh-panel">
-          <span class="text-gh-gold shrink-0 mt-1" aria-hidden="true">
-            {#if m.start_gregorian && m.length_days}
-              <Crescent day={m.length_days} size={44} id={`cal-moon-${m.hijri_month}`} />
-            {:else}
-              <svg width="44" height="44" viewBox="0 0 200 200" aria-hidden="true">
-                <circle cx="100" cy="100" r="99" fill="none" stroke="currentColor" stroke-width="10" stroke-dasharray="26 18" opacity="0.55" />
-              </svg>
-            {/if}
-          </span>
-          <div class="min-w-0">
-            <p class="m-0 mb-0.5 font-bold text-[1.05rem]">
-              <span class="text-gh-soft font-semibold tabular-nums me-2">{fmtNum(String(i + 1).padStart(2, '0'), locale)}</span>{#if m.month_key}<Link href={withLocale(locale, `/hijri/${m.month_key}`)}>{monthPrimary}</Link>{:else}{monthPrimary}{/if}
-            </p>
-            <p
-              class={`m-0 mb-2 text-gh-soft ${isAr ? '' : 'font-arabic'}`}
-              lang={isAr ? 'en' : 'ar'}
-              dir={isAr ? 'ltr' : 'rtl'}
+        <li class="bg-surface p-6 flex flex-col gap-4 transition-colors hover:bg-gh-panel">
+          <div class="flex gap-4 items-start">
+            <span
+              class={m.start_gregorian ? 'text-gh-gold-bright shrink-0 mt-0.5' : 'text-gh-soft shrink-0 mt-0.5'}
+              aria-hidden="true"
             >
-              {monthSecondary}
-            </p>
+              {#if m.start_gregorian}
+                <!-- Icon = the month-start hilal (early waxing crescent), not
+                     the near-new end-of-month phase at day 29/30. Shown for
+                     every month that has begun, including the current one. -->
+                <Crescent day={6} bare size={48} id={`cal-moon-${m.hijri_month}`} />
+              {:else}
+                <svg width="48" height="48" viewBox="0 0 200 200" aria-hidden="true">
+                  <circle cx="100" cy="100" r="99" fill="none" stroke="currentColor" stroke-width="10" stroke-dasharray="26 18" opacity="0.5" />
+                </svg>
+              {/if}
+            </span>
+            <div class="min-w-0">
+              <p class="m-0 mb-1 font-bold text-[1.15rem] leading-snug">
+                <span class="text-gh-soft font-bold tabular-nums me-2">{fmtNum(String(i + 1).padStart(2, '0'), locale)}</span>{#if m.month_key}<Link href={withLocale(locale, `/hijri/${m.month_key}`)}>{monthPrimary}</Link>{:else}{monthPrimary}{/if}
+              </p>
+              <p class="m-0 flex">
+                <span
+                  class={`text-gh-soft ${isAr ? '' : 'font-arabic'}`}
+                  lang={isAr ? 'en' : 'ar'}
+                  dir={isAr ? 'ltr' : 'rtl'}
+                >
+                  {monthSecondary}
+                </span>
+              </p>
+            </div>
+          </div>
+          <div class="mt-auto">
             {#if m.start_gregorian}
-              <p class="m-0 mb-2 text-sm text-gh-soft">
+              <p class="m-0 mb-2.5 text-sm text-gh-soft tabular-nums">
                 {fmtDate(m.start_gregorian, locale)}{#if m.length_days} · {t.common.days(fmtNum(m.length_days, locale))}{/if}
               </p>
               <StatusBadge status={m.status} {locale} />

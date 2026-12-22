@@ -312,6 +312,14 @@ export function createApp(assets: InertiaAssets) {
 	app.get("/og.png", () =>
 		servePublicFile("og.png", "public, max-age=86400, stale-while-revalidate=604800"),
 	);
+	// Brand mark (PNG logo, light/dark variants + favicon tile).
+	// servePublicFile takes the path relative to public/, prefix included.
+	app.get("/brand/*", (c) =>
+		servePublicFile(
+			c.req.path.slice(1),
+			"public, max-age=86400, stale-while-revalidate=604800",
+		),
+	);
 	app.get("/robots.txt", () => {
 		const body = `User-agent: *\nAllow: /\nSitemap: ${config.appUrl}/sitemap.xml\n`;
 		return new Response(body, {

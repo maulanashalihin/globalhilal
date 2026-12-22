@@ -32,8 +32,8 @@
 
   <ol class="m-0 p-0 list-none">
     {#each t.methodology.rules as rule, i (rule.n)}
-      <li class={`grid gap-2 md:grid-cols-[72px_1fr] py-7 ${i === 0 ? 'border-t-2 border-gh-gold' : i === t.methodology.rules.length - 1 ? 'border-y border-gh-line' : 'border-t border-gh-line'}`}>
-        <span class="font-bold tabular-nums text-[2rem] leading-none text-gh-gold" aria-hidden="true">{rule.n}</span>
+      <li class={`grid gap-2 md:grid-cols-[72px_1fr] py-7 ${i === 0 ? 'border-t-2 border-gh-gold-bright' : i === t.methodology.rules.length - 1 ? 'border-y border-gh-line' : 'border-t border-gh-line'}`}>
+        <span class="font-bold tabular-nums text-[2rem] leading-none text-gh-gold-bright" aria-hidden="true">{rule.n}</span>
         <div>
           <h2 class="m-0 mb-2 text-[1.25rem] font-bold">{rule.title}</h2>
           <p class="m-0 leading-relaxed text-gh-soft max-w-[64ch]">

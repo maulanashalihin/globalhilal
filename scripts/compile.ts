@@ -54,7 +54,12 @@ for (const name of readdirSync('dist/assets').sort()) {
 }
 
 const publicFiles: Record<string, string> = {}
-for (const rel of ['og.png']) {
+for (const rel of [
+	'og.png',
+	'brand/logo-mustard.png',
+	'brand/logo-dark.png',
+	'brand/favicon.png',
+]) {
 	if (existsSync(join('public', rel))) {
 		publicFiles[rel] = readFileSync(join('public', rel)).toString('base64')
 	}

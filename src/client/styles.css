@@ -6,65 +6,79 @@
    @keyframes that cannot be expressed as utilities.
 
    Light/dark via [data-theme] on <html> (set by an inline head script to
-   avoid FOUC; toggled by the dashboard topbar). Defaults to light.
+   avoid FOUC; toggled by ThemeToggle in every layout). Defaults follow
+   prefers-color-scheme, then the stored choice.
 --------------------------------------------------------------------------- */
 
 :root,
 [data-theme="light"] {
 	color-scheme: light;
-	--bg: #f6f7fb;
+	--bg: #f8f9f7;
 	--surface: #ffffff;
-	--border: #e4e7ef;
-	--text: #1a1d27;
-	--muted: #6b7280;
-	--primary: #059669;
-	--primary-hover: #047857;
-	--primary-soft: #ecfdf5;
+	--border: #dce1dc;
+	--text: #131a17;
+	--muted: #5a6a62;
+	--primary: #047857;
+	--primary-hover: #065f46;
+	--primary-soft: #e4f2ea;
 	--danger: #dc2626;
 	--success: #16a34a;
-	--radius: 12px;
+	--radius: 8px;
 	--shadow:
-		0 1px 2px rgb(16 24 40 / 0.06), 0 8px 24px -8px rgb(16 24 40 / 0.12);
+		0 1px 2px rgb(20 40 30 / 0.07), 0 10px 28px -12px rgb(20 40 30 / 0.18);
 }
 
 [data-theme="dark"] {
 	color-scheme: dark;
-	--bg: #0f1117;
-	--surface: #171a23;
-	--border: #2d3444;
-	--text: #e8eaf2;
-	--muted: #9aa1b2;
+	--bg: #0a1424;
+	--surface: #111e33;
+	--border: #24344f;
+	--text: #e8ecf3;
+	--muted: #9aa7b8;
 	--primary: #10b981;
 	--primary-hover: #34d399;
 	--primary-soft: #06281f;
+	--danger: #f87171;
+	--success: #4ade80;
 	--shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -8px rgb(0 0 0 / 0.5);
 }
 
 /* --- GlobalHilal public-site tokens (observatory palette) ----------------
-   Deep-night surfaces, crescent gold, and type stacks for the public
-   pages. Auth/admin keep using the base tokens above untouched. */
+   Light: clean neutral daylight paper (near-white, grey-green ink) with
+   zero gold anywhere — the gold tokens above map to ink tones in light
+   mode because any AA-dark gold reads muddy olive on light paper.
+   Dark: deep-night navy with crescent gold.
+   Auth/admin keep using the base tokens above untouched. */
 
 :root,
 [data-theme="light"] {
-  --gh-sky: #ffffff;
-  --gh-ink: #0e2a23;
-  --gh-ink-soft: #33544b;
-  --gh-line: #dce8e2;
-  --gh-panel: #f2f7f4;
-  --gh-gold: #8a6d1b;
-  --gh-gold-soft: #f7efda;
-  --gh-night: #0b1526;
+  --gh-sky: #f8f9f7;
+  --gh-ink: #101f19;
+  --gh-ink-soft: #47594f;
+  --gh-line: #dce1dc;
+  --gh-panel: #edf0ed;
+  /* Gold text is retired on light surfaces (any AA-dark gold reads
+     muddy olive on paper): --gh-gold falls back to ink tones for text.
+     --gh-gold-bright is the deep mustard yellow for large graphics
+     only (logo mark, crescent icons, numerals, nav underline) —
+     chunky shapes where it stays clearly visible on paper; small
+     text never uses it. */
+  --gh-gold: #47594f;
+  --gh-gold-soft: #e3e8e3;
+  --gh-gold-bright: #c99700;
+  --gh-night: #0a1526;
 }
 
 [data-theme="dark"] {
-  --gh-sky: #0b1526;
-  --gh-ink: #f2ede0;
-  --gh-ink-soft: #b9c4c9;
-  --gh-line: #26334d;
-  --gh-panel: #111d33;
+  --gh-sky: #0a1424;
+  --gh-ink: #f0ebdd;
+  --gh-ink-soft: #aebccb;
+  --gh-line: #24344f;
+  --gh-panel: #101d32;
   --gh-gold: #e3b93e;
   --gh-gold-soft: #2a2410;
-  --gh-night: #070d1a;
+  --gh-gold-bright: #e3b93e;
+  --gh-night: #060c16;
 }
 
 /* --- Keyframes (cannot be Tailwind utilities) ---------------------------- */
@@ -86,16 +100,6 @@
 	}
 	to {
 		opacity: 1;
-	}
-}
-
-@keyframes gh-twinkle {
-	0%,
-	100% {
-		opacity: 0.25;
-	}
-	50% {
-		opacity: 0.9;
 	}
 }
 

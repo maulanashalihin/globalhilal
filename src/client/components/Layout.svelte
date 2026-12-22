@@ -3,6 +3,7 @@
   import type { Snippet } from 'svelte'
   import type { Role, SharedPageProps } from '../../shared/types'
   import Brand from './Brand.svelte'
+  import ThemeToggle from './ThemeToggle.svelte'
 
   let { children }: { children: Snippet } = $props()
 
@@ -50,22 +51,6 @@
     },
   ]
 
-  type Theme = 'light' | 'dark'
-
-  function getInitialTheme(): Theme {
-    if (typeof document !== 'undefined') {
-      const attr = document.documentElement.getAttribute('data-theme')
-      if (attr === 'light' || attr === 'dark') return attr
-    }
-    if (
-      typeof matchMedia !== 'undefined' &&
-      matchMedia('(prefers-color-scheme: dark)').matches
-    ) {
-      return 'dark'
-    }
-    return 'light'
-  }
-
   function initials(name: string): string {
     return (
       name
@@ -77,33 +62,9 @@
     )
   }
 
-  let theme = $state<Theme>('light')
   let sidebarOpen = $state(false)
   let menuOpen = $state(false)
   let menuRef = $state<HTMLDivElement | null>(null)
-  let skipApply = $state(true)
-
-  // Sync state from <html data-theme> before paint.
-  $effect(() => {
-    theme = getInitialTheme()
-  })
-
-  // Persist + apply theme whenever the toggle changes it. Skipped on
-  // initial mount (DOM already correct from inline head script).
-  $effect(() => {
-    if (skipApply) {
-      skipApply = false
-      return
-    }
-    const el = document.documentElement
-    el.setAttribute('data-theme', theme)
-    el.style.backgroundColor = theme === 'dark' ? '#0f1117' : '#f6f7fb'
-    try {
-      localStorage.setItem('theme', theme)
-    } catch {
-      /* ignore (private mode / SSR) */
-    }
-  })
 
   // Close dropdown on outside click.
   $effect(() => {
@@ -133,10 +94,6 @@
       (i) => !i.roles || (user && i.roles.includes(user.role)),
     ),
   )
-
-  function toggleTheme() {
-    theme = theme === 'dark' ? 'light' : 'dark'
-  }
 
   function handleLogout() {
     menuOpen = false
@@ -197,7 +154,7 @@
           <li>
             <Link
               href={item.href}
-              class={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-gh-ink text-sm font-medium transition-colors hover:bg-gh-gold-soft hover:no-underline${active ? ' bg-gh-gold-soft text-gh-gold font-semibold' : ''}`}
+              class={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-gh-ink text-sm font-medium transition-colors hover:bg-gh-gold-soft hover:no-underline${active ? ' bg-surface text-gh-ink font-semibold shadow-sm' : ''}`}
               aria-current={active ? 'page' : undefined}
             >
               <span
@@ -288,8 +245,8 @@
     </nav>
 
     <div class="p-3 border-t border-gh-line">
-      <div class="p-3.5 rounded-md bg-gh-sky border border-gh-line">
-        <p class="m-0 text-sm font-bold">GlobalHilal</p>
+      <div class="p-3.5 rounded-e-md bg-surface border-s-4 border-gh-gold-bright shadow-sm">
+        <p class="m-0 text-sm leading-none"><span class="font-medium">Global</span><span class="font-bold dark:text-gh-gold">Hilal</span></p>
         <p class="mt-0.5 text-xs text-gh-soft">Hijri console</p>
       </div>
     </div>
@@ -298,7 +255,7 @@
   <!-- Main column -->
   <div class="flex flex-col min-w-0">
     <header
-      class="sticky top-0 z-20 flex items-center justify-between gap-4 px-5 py-2.5 bg-gh-sky/90 backdrop-saturate-[1.8] backdrop-blur border-b border-gh-line h-16 max-md:px-4"
+      class="sticky top-0 z-20 flex items-center justify-between gap-4 px-5 py-2.5 bg-surface/95 backdrop-saturate-[1.8] backdrop-blur border-b border-gh-line h-16 max-md:px-4"
     >
       <div class="flex items-center gap-3 flex-1 min-w-0">
         <button
@@ -381,45 +338,7 @@
           ></span>
         </button>
 
-        <button
-          type="button"
-          class="inline-flex items-center justify-center w-10 h-10 border border-gh-line rounded-lg bg-gh-panel text-gh-ink cursor-pointer shrink-0 transition-colors hover:bg-gh-gold-soft hover:no-underline"
-          aria-label="Toggle theme"
-          onclick={toggleTheme}
-        >
-          {#if theme === 'dark'}
-            <svg
-              viewBox="0 0 24 24"
-              width="18"
-              height="18"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="4" />
-              <path
-                d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
-              />
-            </svg>
-          {:else}
-            <svg
-              viewBox="0 0 24 24"
-              width="18"
-              height="18"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
-            </svg>
-          {/if}
-        </button>
+        <ThemeToggle />
 
         {#if user}
           <div class="relative" bind:this={menuRef}>

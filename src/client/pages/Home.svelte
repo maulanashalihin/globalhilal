@@ -41,29 +41,35 @@
 
 <PublicLayout>
   {#if today}
-    <section class="relative overflow-hidden rounded-lg bg-gh-night text-[#f2ede0] px-6 py-10 md:px-12 md:py-14">
+    <!-- Full-bleed night band: breaks out of the centered column and
+         touches the header, closing with a gold "horizon" rule.
+         margin-inline (not left/translate) keeps the breakout centered
+         in RTL too, where the static inline position starts at the right. -->
+    <section class="relative w-screen [margin-inline:calc((100%_-_100vw)/2)] -mt-10 overflow-hidden border-b border-[#e3b93e]/35 bg-gh-night text-[#f2ede0]">
       <div class="absolute inset-0 text-[#e3b93e]">
         <Stars count={110} />
       </div>
-      <div class="relative flex gap-8 items-center flex-wrap md:flex-nowrap">
-        <div class="text-[#e3b93e] shrink-0 mx-auto md:mx-0">
-          <Crescent day={today.hijri.day} size={168} id="home-moon" />
+      <div class="relative mx-auto grid w-full max-w-[960px] items-center gap-10 px-4 py-12 md:grid-cols-[auto_1fr] md:gap-12 md:px-6 md:py-16">
+        <div class="mx-auto text-[#e3b93e] md:mx-0">
+          <Crescent day={today.hijri.day} size={160} id="home-moon" />
         </div>
-        <div class="min-w-[240px] flex-1 text-center md:text-start">
-          <p class="m-0 mb-3 text-[0.72rem] font-bold uppercase tracking-[0.2em] text-[#e3b93e]">
+        <div class="text-center md:text-start">
+          <p class="m-0 mb-4 text-sm font-semibold tabular-nums text-[#e3b93e]">
             {t.home.kicker(fmtDate(today.gregorian.date, locale), fmtNum(today.hijri.day, locale))}
           </p>
-          <p class="m-0 font-bold leading-none tracking-tight tabular-nums text-[3.4rem] md:text-[4.6rem]">
-            {fmtNum(today.hijri.day, locale)} {monthPrimary}
+          <h1 class="m-0 font-bold leading-[0.95] tracking-tight tabular-nums text-[2.6rem] md:text-[4.15rem]">
+            {fmtNum(today.hijri.day, locale)} {monthPrimary} {fmtNum(today.hijri.year, locale)}
+          </h1>
+          <p class="m-0 mt-3 flex justify-center md:justify-start">
+            <span
+              class={`text-[1.55rem] leading-snug text-[#ddd6c4] ${isAr ? '' : 'font-arabic'}`}
+              lang={isAr ? 'en' : 'ar'}
+              dir={isAr ? 'ltr' : 'rtl'}
+            >
+              {monthSecondary}
+            </span>
           </p>
-          <p
-            class={`m-0 mt-2 text-[1.7rem] leading-snug ${isAr ? '' : 'font-arabic'}`}
-            lang={isAr ? 'en' : 'ar'}
-            dir={isAr ? 'ltr' : 'rtl'}
-          >
-            {monthSecondary} {fmtNum(today.hijri.year, locale)}
-          </p>
-          <p class="mt-4 mb-0">
+          <p class="mt-6 mb-0">
             <StatusBadge status={today.determination.status} {locale} />
           </p>
         </div>
@@ -71,24 +77,22 @@
     </section>
 
     {#if today.warning}
-      <p class="px-4 py-3 mt-4 text-sm font-medium rounded-md border border-gh-gold bg-gh-gold-soft text-gh-gold">
+      <p class="mt-6 rounded-e-md border-s-4 border-gh-gold-bright bg-surface px-4 py-3 text-sm font-medium text-gh-ink shadow-sm">
         {t.warnings.provisional}
       </p>
     {/if}
 
-    <section class="mt-8 grid gap-8 md:grid-cols-[1.5fr_1fr]">
+    <section class="mt-12 grid gap-10 md:grid-cols-[1.55fr_1fr] md:gap-12">
       <div>
-        <p class="m-0 mb-2 text-[0.72rem] font-bold uppercase tracking-[0.2em] text-gh-gold">
-          {t.home.evidence}
-        </p>
-        <p class="m-0 mb-4 text-[1.05rem] leading-relaxed">
+        <h2 class="m-0 mb-5 text-[1.4rem] font-bold leading-snug tracking-tight">{t.home.evidence}</h2>
+        <p class="m-0 mb-6 max-w-[65ch] text-[1.05rem] leading-[1.75]">
           {today.determination.decision_summary}
         </p>
         {#if today.determination.sighted_in.length > 0}
-          <ul class="m-0 mb-5 p-0 list-none flex flex-col">
+          <ul class="m-0 mb-7 p-0 list-none flex flex-col">
             {#each today.determination.sighted_in as place (place)}
-              <li class="flex gap-3 py-2 border-t border-gh-line text-sm">
-                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" class="text-gh-gold shrink-0 mt-0.5" aria-hidden="true">
+              <li class="flex gap-3 py-3 border-t border-gh-line text-[0.95rem] leading-relaxed">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" class="text-gh-gold-bright shrink-0 mt-0.5" aria-hidden="true">
                   <path d="M8 14s5-4.6 5-8a5 5 0 1 0-10 0c0 3.4 5 8 5 8Z" />
                   <circle cx="8" cy="6" r="1.8" />
                 </svg>
@@ -97,35 +101,33 @@
             {/each}
           </ul>
         {/if}
-        <p class="m-0 text-sm">
-          <Link href={withLocale(locale, `/hijri/${today.hijri.month_key}`)} class="font-semibold">
+        <p class="m-0 text-[0.95rem]">
+          <Link href={withLocale(locale, `/hijri/${today.hijri.month_key}`)} class="font-semibold text-gh-ink underline decoration-gh-gold-bright decoration-2 underline-offset-4">
             {t.common.readRuling}
           </Link>
         </p>
       </div>
-      <aside class="border-s-4 border-gh-gold bg-gh-panel rounded-e-md p-5 h-fit">
-        <p class="m-0 mb-1 text-[0.72rem] font-bold uppercase tracking-[0.2em] text-gh-gold">
-          {t.common.nextWatching}
-        </p>
-        <p class="m-0 mb-1 text-[1.5rem] font-bold tabular-nums">{fmtDate(today.next_observation_date, locale)}</p>
-        <p class="m-0 text-sm text-gh-soft">
+      <aside class="h-fit border-s-4 border-gh-gold-bright bg-surface shadow-sm rounded-e-md p-6 md:sticky md:top-24">
+        <p class="m-0 text-[0.95rem] font-bold">{t.common.nextWatching}</p>
+        <p class="m-0 mt-2.5 text-[1.75rem] font-bold leading-[1.15] tabular-nums">{fmtDate(today.next_observation_date, locale)}</p>
+        <p class="m-0 mt-3 text-[0.95rem] leading-[1.7] text-gh-soft">
           {t.home.nextWatchingNote}
         </p>
       </aside>
     </section>
 
     <section class="mt-10 border-t border-gh-line pt-6 flex gap-4 items-baseline flex-wrap">
-      <p class="m-0 text-sm text-gh-soft">
+      <p class="m-0 text-[0.95rem] leading-relaxed text-gh-soft">
         {t.home.apiCta}
-        <Link href={withLocale(locale, '/docs')} class="font-semibold">{t.home.apiCtaLink}</Link>.
+        <Link href={withLocale(locale, '/docs')} class="font-semibold text-gh-ink underline decoration-gh-gold-bright decoration-2 underline-offset-4">{t.home.apiCtaLink}</Link>.
       </p>
     </section>
   {:else}
-    <section class="relative overflow-hidden rounded-lg bg-gh-night text-[#f2ede0] px-6 py-14 md:px-12 text-center">
+    <section class="relative w-screen [margin-inline:calc((100%_-_100vw)/2)] -mt-10 overflow-hidden border-b border-[#e3b93e]/35 bg-gh-night px-6 py-20 text-center text-[#f2ede0]">
       <div class="absolute inset-0 text-[#e3b93e]">
         <Stars count={110} />
       </div>
-      <h1 class="relative m-0 mb-3 tracking-tight text-[2.4rem] font-bold">GlobalHilal</h1>
+      <h1 class="relative m-0 mb-3 tracking-tight text-[2.6rem] font-bold">GlobalHilal</h1>
       <p class="relative m-0 text-[#e3b93e]">
         {t.home.empty}
       </p>

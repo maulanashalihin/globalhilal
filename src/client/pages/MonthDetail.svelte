@@ -51,9 +51,9 @@
     <Link href={withLocale(locale, '/calendar')}>{t.month.calendarCrumb}</Link> · {t.common.hijriYear(year)}
   </p>
 
-  <header class="flex gap-6 items-center flex-wrap pb-6 mb-6 border-b-2 border-gh-gold">
-    <span class="text-gh-gold" aria-hidden="true">
-      <Crescent day={m.length_days ?? 29} size={96} id="detail-moon" />
+  <header class="flex gap-6 items-center flex-wrap pb-6 mb-6 border-b-2 border-gh-gold-bright">
+    <span class="text-gh-gold-bright" aria-hidden="true">
+      <Crescent day={6} bare size={96} id="detail-moon" />
     </span>
     <div>
       <h1 class="m-0 tracking-tight leading-none font-bold text-[2.4rem]">{monthPrimary}</h1>
@@ -113,7 +113,7 @@
           <a href={r.url} rel="noopener noreferrer" target="_blank" class="font-semibold">{r.title}</a>
           <span class="text-gh-soft"> — {r.publisher}</span>
           {#if r.quote}
-            <p class="m-1 mb-0 ps-3 border-s-2 border-gh-gold text-gh-soft">{r.quote}</p>
+            <p class="m-1 mb-0 ps-3 border-s-2 border-gh-gold-bright text-gh-soft">{r.quote}</p>
           {/if}
         </li>
       {/each}

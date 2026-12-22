@@ -36,7 +36,7 @@
     verified sighting on its month — the month draft must exist first.
   </p>
 
-  <section class="bg-gh-panel border border-gh-line rounded-lg p-6 mb-6">
+  <section class="bg-surface border-s-4 border-gh-gold-bright shadow-sm rounded-e-md p-6 mb-6">
     <h2 class="text-[1.1rem] m-0 mb-4">Pending ({pending.length})</h2>
     {#if pending.length === 0}
       <p class="m-0 text-sm text-gh-soft">Queue is clear.</p>
@@ -75,7 +75,7 @@
   </section>
 
   {#if decided.length > 0}
-    <section class="bg-gh-panel border border-gh-line rounded-lg p-6">
+    <section class="bg-surface border-s-4 border-gh-gold-bright shadow-sm rounded-e-md p-6">
       <h2 class="text-[1.1rem] m-0 mb-3">Recently decided</h2>
       <ul class="m-0 p-0 list-none text-sm">
         {#each decided as r (r.id)}

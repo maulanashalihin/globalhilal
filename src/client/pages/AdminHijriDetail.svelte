@@ -113,7 +113,7 @@
 
   const back = `/admin/hijri/${m.month_key}`
   const inputClass =
-    'w-full px-3 py-2 border border-gh-line rounded-lg bg-gh-sky text-gh-ink text-sm focus:outline-2 focus:outline-gh-gold'
+    'w-full px-3 py-2 border border-gh-line rounded-lg bg-surface text-gh-ink text-sm focus:outline-2 focus:outline-gh-gold'
   const btnPrimary =
     'inline-flex items-center justify-center gap-1.5 px-4 py-2 border border-gh-ink rounded-lg bg-gh-ink text-gh-sky font-semibold text-sm cursor-pointer transition-colors hover:opacity-85 hover:no-underline disabled:opacity-60 disabled:cursor-not-allowed'
   const labelClass = 'flex flex-col gap-1 text-sm font-medium'
@@ -147,7 +147,7 @@
     </p>
   {/if}
 
-  <section class="bg-gh-panel border border-gh-line rounded-lg p-6 mb-6">
+  <section class="bg-surface border-s-4 border-gh-gold-bright shadow-sm rounded-e-md p-6 mb-6">
     <h2 class="text-[1.1rem] m-0 mb-4">Determination</h2>
     <form onsubmit={submitEdit} novalidate class="grid gap-4 max-w-[640px]">
       <div class="grid grid-cols-3 gap-3 max-md:grid-cols-1">
@@ -207,7 +207,7 @@
   </section>
 
   <div class="grid gap-6 md:grid-cols-2 items-start">
-    <section class="bg-gh-panel border border-gh-line rounded-lg p-6">
+    <section class="bg-surface border-s-4 border-gh-gold-bright shadow-sm rounded-e-md p-6">
       <h2 class="text-[1.1rem] m-0 mb-1">Testimonies ({detail.sightings.length})</h2>
       <p class="text-xs text-gh-soft m-0 mb-4">Primary evidence. One verified <span class="font-semibold">seen</span> starts the month globally — required before publishing.</p>
       <ul class="m-0 mb-5 p-0 list-none flex flex-col gap-2 text-sm">
@@ -262,7 +262,7 @@
       </form>
     </section>
 
-    <section class="bg-gh-panel border border-gh-line rounded-lg p-6">
+    <section class="bg-surface border-s-4 border-gh-gold-bright shadow-sm rounded-e-md p-6">
       <h2 class="text-[1.1rem] m-0 mb-1">References ({detail.references.length})</h2>
       <p class="text-xs text-gh-soft m-0 mb-4">Supporting documents only — rulings, announcements, news. Never changes the date; confirmed months want ≥1.</p>
       <ul class="m-0 mb-5 p-0 list-none flex flex-col gap-2 text-sm">

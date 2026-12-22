@@ -9,6 +9,7 @@ data/uploads/
 .playwright-mcp/
 .playwright-cli/
 *.png
+!public/brand/*.png
 .tailwind.css
 
 .dulak/

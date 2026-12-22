@@ -262,13 +262,13 @@ export class Inertia {
 		const cssTag = this.assets.css
 			? `<link rel="stylesheet" href="/assets/${this.assets.css}" />`
 			: "";
-		const favicon = `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(
-			'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0b1526"/><path d="M20.5 4.5A13 13 0 1 0 27.5 20 10.5 10.5 0 0 1 20.5 4.5Z" fill="#e3b93e"/><circle cx="22.5" cy="10" r="1.6" fill="#e3b93e" opacity="0.7"/></svg>',
-		)}" />`;
-		// Inline script: set data-theme + background-color on <html> before the
-		// external stylesheet loads, so the page paints dark immediately (no FOUC).
+		const favicon = `<link rel="icon" type="image/png" href="/brand/favicon.png" />`;
+		// Inline script: set data-theme on <html> before the external
+		// stylesheet loads, so the page paints in the right theme (no FOUC).
+		// The paint colour itself comes from CSS custom properties — writing
+		// el.style.backgroundColor here is blocked by the CSP style-src.
 		// Reads localStorage('theme'), falls back to prefers-color-scheme, defaults light.
-		const themeBoot = `<script nonce="${this.c.cspNonce}">(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var el=document.documentElement;el.setAttribute('data-theme',t);el.style.backgroundColor=t==='dark'?'#0f1117':'#f6f7fb';}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>`;
+		const themeBoot = `<script nonce="${this.c.cspNonce}">(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>`;
 		const doc = `<!DOCTYPE html>
 <html lang="${locale}" dir="${isRtl(locale) ? "rtl" : "ltr"}">
 <head>

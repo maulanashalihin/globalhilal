@@ -23,6 +23,8 @@ export const en = {
 		signIn: "Sign in",
 		dashboard: "Dashboard",
 		language: "Language",
+		themeToggle: "Toggle dark mode",
+		theme: "Theme",
 	},
 	footer: {
 		tagline:

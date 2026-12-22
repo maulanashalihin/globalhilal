@@ -31,7 +31,7 @@
   const btnPrimary =
     'inline-flex items-center justify-center gap-1.5 px-4 py-2 border border-gh-ink rounded-lg bg-gh-ink text-gh-sky font-semibold text-sm cursor-pointer transition-colors hover:opacity-85 hover:no-underline disabled:opacity-60 disabled:cursor-not-allowed'
   const inputClass =
-    'px-3 py-2 border border-gh-line rounded-lg bg-gh-sky text-gh-ink text-sm focus:outline-2 focus:outline-gh-gold'
+    'px-3 py-2 border border-gh-line rounded-lg bg-surface text-gh-ink text-sm focus:outline-2 focus:outline-gh-gold'
 </script>
 
 <svelte:head><title>Hijri admin</title></svelte:head>
@@ -70,11 +70,11 @@
       <table class="w-full border-collapse text-sm">
         <thead>
           <tr>
-            <th scope="col" class="text-left px-3 py-2.5 border-b border-gh-line whitespace-nowrap text-gh-soft text-xs uppercase tracking-wider bg-gh-sky">Month</th>
-            <th scope="col" class="text-left px-3 py-2.5 border-b border-gh-line whitespace-nowrap text-gh-soft text-xs uppercase tracking-wider bg-gh-sky">Start</th>
-            <th scope="col" class="text-left px-3 py-2.5 border-b border-gh-line whitespace-nowrap text-gh-soft text-xs uppercase tracking-wider bg-gh-sky">Days</th>
-            <th scope="col" class="text-left px-3 py-2.5 border-b border-gh-line whitespace-nowrap text-gh-soft text-xs uppercase tracking-wider bg-gh-sky">Status</th>
-            <th scope="col" class="text-left px-3 py-2.5 border-b border-gh-line whitespace-nowrap text-gh-soft text-xs uppercase tracking-wider bg-gh-sky"><span class="sr-only">Actions</span></th>
+            <th scope="col" class="text-left px-3 py-2.5 border-b border-gh-line whitespace-nowrap text-gh-soft text-xs uppercase tracking-wider bg-gh-panel">Month</th>
+            <th scope="col" class="text-left px-3 py-2.5 border-b border-gh-line whitespace-nowrap text-gh-soft text-xs uppercase tracking-wider bg-gh-panel">Start</th>
+            <th scope="col" class="text-left px-3 py-2.5 border-b border-gh-line whitespace-nowrap text-gh-soft text-xs uppercase tracking-wider bg-gh-panel">Days</th>
+            <th scope="col" class="text-left px-3 py-2.5 border-b border-gh-line whitespace-nowrap text-gh-soft text-xs uppercase tracking-wider bg-gh-panel">Status</th>
+            <th scope="col" class="text-left px-3 py-2.5 border-b border-gh-line whitespace-nowrap text-gh-soft text-xs uppercase tracking-wider bg-gh-panel"><span class="sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody class="[&>tr:last-child>td]:border-b-0">

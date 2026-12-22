@@ -33,7 +33,7 @@
   }
 
   const inputClass =
-    'w-full px-3 py-2.5 border border-gh-line rounded-md bg-gh-sky text-gh-ink text-[0.95rem] focus:outline-2 focus:outline-gh-gold'
+    'w-full px-3 py-2.5 border border-gh-line rounded-md bg-surface text-gh-ink text-[0.95rem] focus:outline-2 focus:outline-gh-gold'
   const labelClass = 'flex flex-col gap-1 text-sm font-medium'
   const errClass = 'text-danger text-xs m-0'
 </script>

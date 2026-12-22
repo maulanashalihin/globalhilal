@@ -25,6 +25,8 @@ export const ar: Dict = {
 		signIn: "تسجيل الدخول",
 		dashboard: "لوحة التحكم",
 		language: "اللغة",
+		themeToggle: "تبديل الوضع الليلي",
+		theme: "السمة",
 	},
 	footer: {
 		tagline:
