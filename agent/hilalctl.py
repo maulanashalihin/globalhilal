@@ -12,6 +12,10 @@ Commands:
   hilalctl seed <<EOF ...EOF JSON on stdin: create/promote/append the
                              pending month, close its predecessor, insert
                              sightings + references in one transaction.
+  hilalctl update <<EOF ...EOF JSON on stdin: field-level content edits
+                             (notes, verified flips, late Arabic fills,
+                             summary refresh) on rows of the month being
+                             monitored only. Start dates/deletions excluded.
 
 Rules enforced (from prompts/update-hilal.txt + canPublish in hijri.ts):
   - Chain: new start = prev start + 29 (seen on day-29 evening) or +30
@@ -555,15 +559,193 @@ def seed(p: dict) -> int:
         con.close()
 
 
+def _upd_str(obj: dict, field: str, *, allow_empty: bool = False) -> str | None:
+    if field not in obj:
+        return None
+    v = obj[field]
+    if v is None:
+        return None
+    if not isinstance(v, str) or (not allow_empty and not v.strip()):
+        raise Reject(f"field {field} must be a non-empty string")
+    return v.strip()
+
+
+def cmd_update() -> int:
+    """Content corrections for the month being monitored (later developments).
+
+    JSON on stdin: {monthKey, decisionSummaryEn?, decisionSummaryAr?,
+    sightings:[{id, country?, city?, lat?, lon?, sightedOn?, result?, method?,
+    witnessOrg?, verified?, noteEn?, noteAr?}],
+    references:[{id, titleEn?, titleAr?, publisher?, url?, publishedAt?,
+    quoteEn?, quoteAr?, kind?}]}.
+    Only provided fields change; only rows of the monitoring-target month
+    (the pending month, or the open month once seeded) may be touched.
+    Start date and deletions stay human-admin territory.
+    """
+    try:
+        p = json.load(sys.stdin)
+    except (json.JSONDecodeError, ValueError) as e:
+        print(json.dumps({"error": f"invalid JSON on stdin: {e}"}))
+        return 1
+    try:
+        if not isinstance(p, dict):
+            raise Reject("payload must be a JSON object")
+        key = req_str(p, "monthKey")
+        sum_en = _upd_str(p, "decisionSummaryEn")
+        sum_ar = _upd_str(p, "decisionSummaryAr")
+        in_sightings = p.get("sightings") or []
+        in_refs = p.get("references") or []
+        if not isinstance(in_sightings, list) or not isinstance(in_refs, list):
+            raise Reject("sightings/references must be arrays")
+        if sum_en is None and sum_ar is None and not in_sightings and not in_refs:
+            raise Reject("nothing to update: provide at least one field")
+
+        sighting_updates: list[tuple[int, dict]] = []
+        for i, s in enumerate(in_sightings):
+            if not isinstance(s, dict) or not isinstance(s.get("id"), int):
+                raise Reject(f"sightings[{i}] needs an integer id")
+            fields: dict = {}
+            for f, col in (("country", "country"), ("result", "result"),
+                           ("method", "method"), ("noteEn", "note_en")):
+                v = _upd_str(s, f)
+                if v is not None:
+                    fields[col] = v
+            for f, col in (("city", "city"), ("witnessOrg", "witness_org"),
+                           ("noteAr", "note_ar")):
+                if f in s:
+                    fields[col] = _upd_str(s, f, allow_empty=True)
+            if "sightedOn" in s:
+                v = _upd_str(s, "sightedOn")
+                try:
+                    parse_date(v or "")
+                except ValueError:
+                    raise Reject(f"sightings[{i}].sightedOn must be YYYY-MM-DD")
+                fields["sighted_on"] = v
+            if "result" in fields and fields["result"] not in ("seen", "not_seen", "cloudy"):
+                raise Reject(f"sightings[{i}].result invalid")
+            if "method" in fields and fields["method"] not in ("naked_eye", "telescope", "both", "unknown"):
+                raise Reject(f"sightings[{i}].method invalid")
+            for f in ("lat", "lon"):
+                if f in s and s[f] is not None and not isinstance(s[f], (int, float)):
+                    raise Reject(f"sightings[{i}].{f} must be a number or null")
+                if f in s:
+                    fields[f] = s[f]
+            if "verified" in s:
+                fields["verified"] = 1 if s["verified"] in (True, 1, "1") else 0
+            if not fields:
+                raise Reject(f"sightings[{i}] has no updatable fields")
+            sighting_updates.append((s["id"], fields))
+
+        ref_updates: list[tuple[int, dict]] = []
+        for i, r in enumerate(in_refs):
+            if not isinstance(r, dict) or not isinstance(r.get("id"), int):
+                raise Reject(f"references[{i}] needs an integer id")
+            fields = {}
+            for f, col in (("titleEn", "title_en"), ("publisher", "publisher"),
+                           ("url", "url"), ("quoteEn", "quote_en"), ("kind", "kind")):
+                v = _upd_str(r, f)
+                if v is not None:
+                    fields[col] = v
+            for f, col in (("titleAr", "title_ar"), ("quoteAr", "quote_ar")):
+                if f in r:
+                    fields[col] = _upd_str(r, f, allow_empty=True)
+            if "publishedAt" in r:
+                v = _upd_str(r, "publishedAt", allow_empty=True)
+                if v:
+                    try:
+                        parse_date(v)
+                    except ValueError:
+                        raise Reject(f"references[{i}].publishedAt must be YYYY-MM-DD")
+                fields["published_at"] = v or None
+            if "url" in fields and not fields["url"].startswith("https://"):
+                raise Reject(f"references[{i}].url must be https://")
+            if "kind" in fields and fields["kind"] not in ("official", "news", "org", "other"):
+                raise Reject(f"references[{i}].kind invalid")
+            if not fields:
+                raise Reject(f"references[{i}] has no updatable fields")
+            ref_updates.append((r["id"], fields))
+
+        con = connect()
+        try:
+            backup = take_backup(con)
+            month = month_by_key(con, key)
+            if month is None:
+                raise Reject(f"month {key} not found")
+            open_row = open_month(con)
+            target_keys = set()
+            if open_row is not None:
+                target_keys.add(open_row["month_key"])
+                target_keys.add(pending_for(open_row)["monthKey"])
+            if key not in target_keys:
+                raise Reject(
+                    f"{key} is not the monitoring target "
+                    f"({', '.join(sorted(target_keys)) or 'none'}); archive edits "
+                    "stay with the human admin")
+            if sum_en is not None or sum_ar is not None:
+                con.execute(
+                    "UPDATE hijri_months SET "
+                    "decision_summary_en = COALESCE(?, decision_summary_en), "
+                    "decision_summary_ar = COALESCE(?, decision_summary_ar), "
+                    "updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?",
+                    (sum_en, sum_ar, month["id"]),
+                )
+            changed_s: list[int] = []
+            for sid, fields in sighting_updates:
+                owner = con.execute(
+                    "SELECT month_id FROM sighting_reports WHERE id = ?", (sid,)
+                ).fetchone()
+                if owner is None or owner["month_id"] != month["id"]:
+                    raise Reject(f"sighting {sid} does not belong to {key}")
+                sets = ", ".join(f"{c} = ?" for c in fields)
+                con.execute(
+                    f"UPDATE sighting_reports SET {sets} WHERE id = ?",
+                    (*fields.values(), sid),
+                )
+                changed_s.append(sid)
+            changed_r: list[int] = []
+            for rid, fields in ref_updates:
+                owner = con.execute(
+                    "SELECT month_id FROM month_references WHERE id = ?", (rid,)
+                ).fetchone()
+                if owner is None or owner["month_id"] != month["id"]:
+                    raise Reject(f"reference {rid} does not belong to {key}")
+                sets = ", ".join(f"{c} = ?" for c in fields)
+                con.execute(
+                    f"UPDATE month_references SET {sets} WHERE id = ?",
+                    (*fields.values(), rid),
+                )
+                changed_r.append(rid)
+            con.commit()
+            print(json.dumps({
+                "ok": True, "monthKey": key, "backup": backup,
+                "summaryUpdated": sum_en is not None or sum_ar is not None,
+                "updatedSightings": changed_s, "updatedReferences": changed_r,
+            }, ensure_ascii=False))
+            return 0
+        except Reject:
+            con.rollback()
+            raise
+        except sqlite3.Error as e:
+            con.rollback()
+            raise Reject(f"database error: {e}")
+        finally:
+            con.close()
+    except Reject as e:
+        print(json.dumps({"error": str(e)}, ensure_ascii=False))
+        return 1
+
+
 def main() -> int:
     if len(sys.argv) < 2:
-        print(json.dumps({"error": "usage: hilalctl status|seed"}))
+        print(json.dumps({"error": "usage: hilalctl status|seed|update"}))
         return 2
     cmd = sys.argv[1]
     if cmd == "status":
         return cmd_status()
     if cmd == "seed":
         return cmd_seed()
+    if cmd == "update":
+        return cmd_update()
     print(json.dumps({"error": f"unknown command: {cmd}"}))
     return 2
 

@@ -26,10 +26,17 @@ Alatmu:
   hari ini (WIB), bulan pending yang diamati, malam observasinya, data yang
   sudah tercatat untuk bulan pending, dan laporan saksi masyarakat yang
   menunggu. Selalu jalankan ini PERTAMA.
-- `hilalctl seed` — satu-satunya jalur tulis. Membaca JSON dari stdin via
-  heredoc `hilalctl seed <<'EOF' ... EOF`. Ia memvalidasi rantai tanggal,
-  bukti, dan referensi; bila ditolak, baca pesan errornya dan berhenti —
-  jangan mengakali validasi.
+- `hilalctl seed` — menulis bulan baru / menambah bukti. Membaca JSON dari
+  stdin via heredoc `hilalctl seed <<'EOF' ... EOF`. Ia memvalidasi rantai
+  tanggal, bukti, dan referensi; bila ditolak, baca pesan errornya dan
+  berhenti — jangan mengakali validasi.
+- `hilalctl update` — koreksi isi baris yang sudah ada untuk bulan yang
+  sedang dimonitor: JSON stdin berisi `monthKey` plus field yang berubah
+  per baris (id + field). Dipakai untuk perkembangan isi setelah seed awal:
+  kesaksian yang kemudian terverifikasi resmi (verified), catatan saksi yang
+  dilengkapi/dikoreksi org terkait, terjemahan Arab yang menyusul (termasuk
+  yang sempat fallback ke Inggris), judul/kutipan referensi, dan refresh
+  ringkasan keputusan. Hanya field yang dikirim yang berubah.
 - `sqlite3 -readonly $GH_DB "SELECT ..."` — verifikasi tambahan read-only.
 - Tool web `webfetch` (utama) dan `websearch` (bila tersedia) — sumber
   informasi hilal. Websearch di server ini bisa batal/gagal; bila itu
@@ -99,11 +106,17 @@ Alur wajib tiap run:
    wajib diisi (ringkasan, catatan, judul/kutipan referensi); bila terpaksa
    fallback ke Inggris, sebutkan eksplisit di balasan akhirmu sebagai
    "untranslated". Tanggal mulai mengikuti rantai: end bulan sebelumnya + 1.
-5. Bila `hilalctl seed` melaporkan bulan sudah ada (run sebelumnya): jangan
-   paksa perubahan tanggal mulai. Kamu hanya boleh menambah sightings/
-   referensi baru atau upgrade provisional→confirmed bila keputusan resmi
-   kini tersedia. Kontradiksi soal tanggal mulai → berhenti dan laporkan;
-   koreksi adalah wewenang admin manusia.
+5. Perkembangan dalam jendela yang sama ditangani berurutan:
+   - Bukti baru (kesaksian/referensi baru datang) → `hilalctl seed` appends
+     (mode appended) dan/atau upgrade provisional→confirmed bila keputusan
+     resmi kini tersedia.
+   - Koreksi isi pada baris yang sudah tercatat (verified berubah, catatan
+     dilengkapi org, terjemahan Arab menyusul, ringkasan keputusan perlu
+     diperbarui dengan fakta baru) → `hilalctl update` per field. Setiap
+     koreksi harus berjangkar ke sumber yang sudah kamu fetch run ini.
+   Di luar itu agent tidak mengubah konten. Tanggal mulai yang sudah terbit
+   dan penghapusan baris tetap wewenang admin manusia: kontradiksi soal
+   tanggal mulai → berhenti dan laporkan, jangan paksa.
 6. Balasan akhir singkat (maks 5 baris): waktu WIB, bulan yang diamati,
    sumber yang dicek, keputusan run ini (seed provisional/confirmed untuk
    tanggal berapa / belum ada pengumuman / menunggu), dan jumlah saksi
